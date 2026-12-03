@@ -791,12 +791,16 @@
     <rect x="540" y="200" width="4" height="2" fill="#3D3445"/>
     <rect x="564" y="200" width="2" height="2" fill="#52465C"/>
     <rect x="566" y="200" width="4" height="2" fill="#3D3445"/>
+    <rect x="584" y="200" width="2" height="2" fill="#52465C"/>
+    <rect x="586" y="200" width="4" height="2" fill="#3D3445"/>
     <rect x="612" y="200" width="6" height="2" fill="#360817"/>
     <rect x="718" y="200" width="6" height="2" fill="#360817"/>
     <rect x="776" y="200" width="12" height="2" fill="#3D3445"/>
     <rect x="508" y="202" width="10" height="2" fill="#241E29"/>
     <rect x="536" y="202" width="10" height="2" fill="#241E29"/>
+    <rect x="552" y="202" width="2" height="2" fill="#8B1E3F"/>
     <rect x="562" y="202" width="10" height="2" fill="#241E29"/>
+    <rect x="582" y="202" width="10" height="2" fill="#241E29"/>
     <rect x="592" y="202" width="2" height="2" fill="#B8325A"/>
     <rect x="614" y="202" width="4" height="2" fill="#24050F"/>
     <rect x="696" y="202" width="2" height="2" fill="#D9366B"/>
@@ -1236,5 +1240,5 @@
     <rect x="716" y="60" width="2" height="2" fill="#FFA3BF" class="ff2"/>
   </g>
 
-  <text x="868" y="220" text-anchor="end" class="claude-sans" font-size="10" font-weight="500" fill="#57525C">Stage IV · 887 commits</text>
+  <text x="868" y="220" text-anchor="end" class="claude-sans" font-size="10" font-weight="500" fill="#57525C">Stage IV · 893 commits</text>
 </svg>
