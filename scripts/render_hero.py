@@ -408,11 +408,11 @@ def render_hero_svg(stats, views_count, username):
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#leftAura)"/>
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#bonsaiAura)"/>
 
-  <!-- Minimal Inline Profile Views Indicator -->
-  <g transform="translate(868, 32)">
-    <circle cx="-94" cy="-4" r="2.6" fill="{THEME['wine_glow']}" class="live-dot"/>
-    <text id="profile-views-count" x="-36" y="0" text-anchor="end" class="claude-serif" font-size="13" font-weight="700" font-variant-numeric="tabular-nums">{views_inner}</text>
-    <text x="0" y="0" text-anchor="end" class="claude-sans" font-size="11.5" fill="{THEME['text_muted']}">views</text>
+  <!-- Minimal Inline Profile Views Indicator (bottom-left, aligned with Stage label) -->
+  <g transform="translate(44, 218)">
+    <circle cx="3" cy="-4" r="2.6" fill="{THEME['wine_glow']}" class="live-dot"/>
+    <text id="profile-views-count" x="13" y="0" class="claude-serif" font-size="13" font-weight="700" font-variant-numeric="tabular-nums">{views_inner}</text>
+    <text x="64" y="0" class="claude-sans" font-size="11.5" fill="{THEME['text_muted']}">views</text>
   </g>
 
   <!-- Left Zone: Minimal Username & Contact -->
