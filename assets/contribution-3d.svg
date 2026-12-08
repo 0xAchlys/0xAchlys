@@ -416,6 +416,7 @@
     <polygon points="650.8,387.3 662.0,392.9 662.0,438.4 650.8,432.8" fill="#D9366B" stroke="#FF80A8" stroke-width="0.4"/><polygon points="673.2,387.3 662.0,392.9 662.0,438.4 673.2,432.8" fill="#A6224D" stroke="#FF80A8" stroke-width="0.4"/><polygon points="662.0,381.7 673.2,387.3 662.0,392.9 650.8,387.3" fill="#FF5C8D" stroke="#FF80A8" stroke-width="0.5"/>
     <polygon points="729.2,400.8 740.4,406.4 740.4,410.4 729.2,404.8" fill="#131218" stroke="#221D27" stroke-width="0.4"/><polygon points="751.6,400.8 740.4,406.4 740.4,410.4 751.6,404.8" fill="#0F0E14" stroke="#221D27" stroke-width="0.4"/><polygon points="740.4,395.2 751.6,400.8 740.4,406.4 729.2,400.8" fill="#16151D" stroke="#221D27" stroke-width="0.5"/>
     <polygon points="718.0,406.4 729.2,412.0 729.2,416.0 718.0,410.4" fill="#131218" stroke="#221D27" stroke-width="0.4"/><polygon points="740.4,406.4 729.2,412.0 729.2,416.0 740.4,410.4" fill="#0F0E14" stroke="#221D27" stroke-width="0.4"/><polygon points="729.2,400.8 740.4,406.4 729.2,412.0 718.0,406.4" fill="#16151D" stroke="#221D27" stroke-width="0.5"/>
+    <polygon points="706.8,412.0 718.0,417.6 718.0,421.6 706.8,416.0" fill="#131218" stroke="#221D27" stroke-width="0.4"/><polygon points="729.2,412.0 718.0,417.6 718.0,421.6 729.2,416.0" fill="#0F0E14" stroke="#221D27" stroke-width="0.4"/><polygon points="718.0,406.4 729.2,412.0 718.0,417.6 706.8,412.0" fill="#16151D" stroke="#221D27" stroke-width="0.5"/>
   </g>
 
   <!-- Top-Right: Contributions Card -->
@@ -432,7 +433,7 @@
     <g transform="translate(160, 40)">
       <text x="0" y="20" class="metric-val">0</text>
       <text x="0" y="37" class="metric-lbl">This week</text>
-      <text x="0" y="52" class="metric-sub">Dec 06 → Dec 07</text>
+      <text x="0" y="52" class="metric-sub">Dec 06 → Dec 08</text>
     </g>
     <g transform="translate(284, 40)">
       <text x="0" y="20" class="metric-val">99</text>
@@ -457,9 +458,9 @@
       <text x="0" y="50" class="metric-sub">Nov 07 → Nov 17</text>
     </g>
     <g transform="translate(144, 38)">
-      <text x="0" y="20" class="metric-val-wine">10 <tspan class="claude-sans" fill="#E8E6E8" font-size="12" font-weight="600">days</tspan></text>
+      <text x="0" y="20" class="metric-val-wine">0 <tspan class="claude-sans" fill="#E8E6E8" font-size="12" font-weight="600">days</tspan></text>
       <text x="0" y="36" class="metric-lbl">Current</text>
-      <text x="0" y="50" class="metric-sub">Nov 26 → Dec 05</text>
+      <text x="0" y="50" class="metric-sub">--</text>
     </g>
   </g>
 
