@@ -417,6 +417,7 @@
     <polygon points="729.2,400.8 740.4,406.4 740.4,410.4 729.2,404.8" fill="#131218" stroke="#221D27" stroke-width="0.4"/><polygon points="751.6,400.8 740.4,406.4 740.4,410.4 751.6,404.8" fill="#0F0E14" stroke="#221D27" stroke-width="0.4"/><polygon points="740.4,395.2 751.6,400.8 740.4,406.4 729.2,400.8" fill="#16151D" stroke="#221D27" stroke-width="0.5"/>
     <polygon points="718.0,406.4 729.2,412.0 729.2,416.0 718.0,410.4" fill="#131218" stroke="#221D27" stroke-width="0.4"/><polygon points="740.4,406.4 729.2,412.0 729.2,416.0 740.4,410.4" fill="#0F0E14" stroke="#221D27" stroke-width="0.4"/><polygon points="729.2,400.8 740.4,406.4 729.2,412.0 718.0,406.4" fill="#16151D" stroke="#221D27" stroke-width="0.5"/>
     <polygon points="706.8,412.0 718.0,417.6 718.0,421.6 706.8,416.0" fill="#131218" stroke="#221D27" stroke-width="0.4"/><polygon points="729.2,412.0 718.0,417.6 718.0,421.6 729.2,416.0" fill="#0F0E14" stroke="#221D27" stroke-width="0.4"/><polygon points="718.0,406.4 729.2,412.0 718.0,417.6 706.8,412.0" fill="#16151D" stroke="#221D27" stroke-width="0.5"/>
+    <polygon points="695.6,417.6 706.8,423.2 706.8,427.2 695.6,421.6" fill="#131218" stroke="#221D27" stroke-width="0.4"/><polygon points="718.0,417.6 706.8,423.2 706.8,427.2 718.0,421.6" fill="#0F0E14" stroke="#221D27" stroke-width="0.4"/><polygon points="706.8,412.0 718.0,417.6 706.8,423.2 695.6,417.6" fill="#16151D" stroke="#221D27" stroke-width="0.5"/>
   </g>
 
   <!-- Top-Right: Contributions Card -->
@@ -433,7 +434,7 @@
     <g transform="translate(160, 40)">
       <text x="0" y="20" class="metric-val">0</text>
       <text x="0" y="37" class="metric-lbl">This week</text>
-      <text x="0" y="52" class="metric-sub">Dec 06 → Dec 08</text>
+      <text x="0" y="52" class="metric-sub">Dec 06 → Dec 09</text>
     </g>
     <g transform="translate(284, 40)">
       <text x="0" y="20" class="metric-val">99</text>
@@ -442,7 +443,7 @@
     </g>
 
     <text x="374" y="138" text-anchor="end" class="avg-text">
-      Average: <tspan fill="#B8325A" font-weight="700">2.52</tspan> / day
+      Average: <tspan fill="#B8325A" font-weight="700">2.51</tspan> / day
     </text>
   </g>
 
