@@ -10,7 +10,7 @@ from github_client import calculate_stats, fetch_github_data
 from render_contrib import render_contrib_svg
 from render_hero import read_existing_views, render_hero_svg
 
-USERNAME = os.environ.get("GH_USERNAME") or os.environ.get("GITHUB_REPOSITORY_OWNER") or "0xraiven"
+USERNAME = os.environ.get("GH_USERNAME") or os.environ.get("GITHUB_REPOSITORY_OWNER") or "0xAchlys"
 OUTPUT_PATH = os.environ.get("OUTPUT_PATH", "assets/contribution-3d.svg")
 HERO_PATH = os.environ.get("HERO_PATH", "assets/hero-card.svg")
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")

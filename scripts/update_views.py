@@ -5,7 +5,7 @@ import os
 import re
 import urllib.request
 
-USERNAME = os.environ.get("GH_USERNAME") or os.environ.get("GITHUB_REPOSITORY_OWNER") or "0xraiven"
+USERNAME = os.environ.get("GH_USERNAME") or os.environ.get("GITHUB_REPOSITORY_OWNER") or "0xAchlys"
 HERO_PATH = os.environ.get("HERO_PATH", "assets/hero-card.svg")
 README_PATH = os.environ.get("README_PATH", "README.md")
 

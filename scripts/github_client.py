@@ -46,7 +46,7 @@ def fetch_github_data(token, username):
     """Fetch contribution calendar, commits, PRs, issues, and contributed repos from GitHub."""
     headers = {
         "Authorization": f"bearer {token}",
-        "User-Agent": "0xraiven-Contribution-Builder",
+        "User-Agent": "0xAchlys-Contribution-Builder",
         "Content-Type": "application/json",
         "Accept": "application/vnd.github+json",
     }

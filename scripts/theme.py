@@ -1,4 +1,4 @@
-"""Shared 0xraiven color palette and Claude-inspired typography stacks."""
+"""Shared 0xAchlys color palette and Claude-inspired typography stacks."""
 
 CLAUDE_SERIF_FONT = (
     "'Copernicus', 'Tiempos Text', 'Charter', 'Iowan Old Style', Georgia, 'Times New Roman', serif"

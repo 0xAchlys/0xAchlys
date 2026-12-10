@@ -419,7 +419,7 @@ def render_hero_svg(stats, views_count, username):
   <g transform="translate(44, 82)">
     <text x="0" y="28" class="claude-serif" font-size="44" font-weight="700" fill="{THEME['text_main']}">{username} <tspan class="claude-sans" font-size="14" font-weight="500" fill="{THEME['wine_glow']}">/ r41n</tspan></text>
     <line x1="0" y1="46" x2="260" y2="46" stroke="url(#accentRule)" stroke-width="1.5"/>
-    <text x="0" y="74" class="claude-sans" font-size="12.5" fill="{THEME['text_muted']}">0xraiven@proton.me <tspan fill="#3D3545"> · </tspan> github.com/0xraiven</text>
+    <text x="0" y="74" class="claude-sans" font-size="12.5" fill="{THEME['text_muted']}">0xraiven@proton.me <tspan fill="#3D3545"> · </tspan> github.com/{username}</text>
   </g>
 
   <!-- Subtle Vertical Divider -->
