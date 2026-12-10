@@ -852,7 +852,7 @@
     <rect x="786" y="180" width="2" height="2" fill="#8B1E3F" class="lantern-glow"/>
     <rect x="780" y="178" width="2" height="2" fill="#FFA3BF" class="lantern-glow"/>
     <rect x="782" y="178" width="2" height="2" fill="#FF5C8D" class="lantern-glow"/>
-    <g>
+    <g class="canopy-sway">
       <rect x="668" y="48" width="2" height="2" fill="#FF7AA3"/>
     <rect x="672" y="48" width="2" height="2" fill="#FF7AA3"/>
     <rect x="676" y="48" width="2" height="2" fill="#FF7AA3"/>
@@ -1176,12 +1176,21 @@
     <rect x="540" y="122" width="2" height="2" fill="#FF7AA3"/>
     <rect x="564" y="122" width="2" height="2" fill="#FF7AA3"/>
     </g>
-    
+    <rect x="552" y="118" width="2" height="2" fill="#FF5C8D" class="p1"/>
+    <rect x="612" y="98" width="2" height="2" fill="#B8325A" class="p2"/>
+    <rect x="668" y="84" width="2" height="2" fill="#FFE0EA" class="p3"/>
+    <rect x="748" y="114" width="2" height="2" fill="#FF5C8D" class="p4"/>
+    <rect x="708" y="102" width="2" height="2" fill="#B8325A" class="p1"/>
+    <rect x="584" y="122" width="2" height="2" fill="#FF7AA3" class="p3"/>
+    <rect x="768" y="110" width="2" height="2" fill="#B8325A" class="p2"/>
+    <rect x="644" y="92" width="2" height="2" fill="#FF5C8D" class="p4"/>
+    <rect x="536" y="116" width="2" height="2" fill="#B8325A" class="p1"/>
+    <rect x="732" y="96" width="2" height="2" fill="#FFE0EA" class="p3"/>
     <rect x="516" y="92" width="2" height="2" fill="#FFE0EA" class="ff1"/>
     <rect x="640" y="48" width="2" height="2" fill="#FFA3BF" class="ff2"/>
     <rect x="796" y="86" width="2" height="2" fill="#FFE0EA" class="ff1"/>
     <rect x="716" y="60" width="2" height="2" fill="#FFA3BF" class="ff2"/>
   </g>
 
-  <text x="868" y="220" text-anchor="end" class="claude-sans" font-size="10" font-weight="500" fill="#57525C">Stage IV · 924 commits</text>
+  <text x="868" y="220" text-anchor="end" class="claude-sans" font-size="10" font-weight="500" fill="#57525C">Stage IV · 925 commits</text>
 </svg>
