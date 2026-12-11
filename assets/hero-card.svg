@@ -803,6 +803,7 @@
     <rect x="776" y="200" width="12" height="2" fill="#3D3445"/>
     <rect x="508" y="202" width="10" height="2" fill="#241E29"/>
     <rect x="536" y="202" width="10" height="2" fill="#241E29"/>
+    <rect x="552" y="202" width="2" height="2" fill="#8B1E3F"/>
     <rect x="562" y="202" width="10" height="2" fill="#241E29"/>
     <rect x="582" y="202" width="10" height="2" fill="#241E29"/>
     <rect x="592" y="202" width="2" height="2" fill="#B8325A"/>
@@ -952,11 +953,17 @@
     <rect x="614" y="70" width="24" height="2" fill="#6E1833"/>
     <rect x="638" y="70" width="2" height="2" fill="#4A0D21"/>
     <rect x="640" y="70" width="2" height="2" fill="#6E1833"/>
-    <rect x="642" y="70" width="32" height="2" fill="#4A0D21"/>
+    <rect x="642" y="70" width="18" height="2" fill="#4A0D21"/>
+    <rect x="660" y="70" width="2" height="2" fill="#D9366B"/>
+    <rect x="662" y="70" width="12" height="2" fill="#4A0D21"/>
     <rect x="674" y="70" width="54" height="2" fill="#962248"/>
     <rect x="596" y="72" width="2" height="2" fill="#FF7AA3"/>
     <rect x="600" y="72" width="16" height="2" fill="#FF7AA3"/>
-    <rect x="616" y="72" width="56" height="2" fill="#4A0D21"/>
+    <rect x="616" y="72" width="42" height="2" fill="#4A0D21"/>
+    <rect x="658" y="72" width="2" height="2" fill="#D9366B"/>
+    <rect x="660" y="72" width="2" height="2" fill="#FFC2D4"/>
+    <rect x="662" y="72" width="2" height="2" fill="#D9366B"/>
+    <rect x="664" y="72" width="8" height="2" fill="#4A0D21"/>
     <rect x="672" y="72" width="2" height="2" fill="#962248"/>
     <rect x="674" y="72" width="2" height="2" fill="#4A0D21"/>
     <rect x="676" y="72" width="50" height="2" fill="#962248"/>
@@ -968,7 +975,9 @@
     <rect x="618" y="74" width="28" height="2" fill="#4A0D21"/>
     <rect x="646" y="74" width="2" height="2" fill="#2E0614"/>
     <rect x="648" y="74" width="2" height="2" fill="#4A0D21"/>
-    <rect x="650" y="74" width="24" height="2" fill="#2E0614"/>
+    <rect x="650" y="74" width="10" height="2" fill="#2E0614"/>
+    <rect x="660" y="74" width="2" height="2" fill="#D9366B"/>
+    <rect x="662" y="74" width="12" height="2" fill="#2E0614"/>
     <rect x="674" y="74" width="54" height="2" fill="#6E1833"/>
     <rect x="588" y="76" width="20" height="2" fill="#C42E5E"/>
     <rect x="608" y="76" width="2" height="2" fill="#FF85AB"/>
@@ -1238,5 +1247,5 @@
     <rect x="716" y="60" width="2" height="2" fill="#FFA3BF" class="ff2"/>
   </g>
 
-  <text x="868" y="220" text-anchor="end" class="claude-sans" font-size="10" font-weight="500" fill="#57525C">Stage IV · 941 commits</text>
+  <text x="868" y="220" text-anchor="end" class="claude-sans" font-size="10" font-weight="500" fill="#57525C">Stage IV · 954 commits</text>
 </svg>
