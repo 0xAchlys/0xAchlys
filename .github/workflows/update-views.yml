@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: profile-assets-update
+  cancel-in-progress: false
+
 jobs:
   update-views:
     runs-on: ubuntu-latest
