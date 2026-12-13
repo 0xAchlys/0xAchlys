@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - 'scripts/generate_contribution_graph.py'
+      - 'scripts/render_contrib.py'
       - '.github/workflows/profile-3d.yml'
 
 permissions:

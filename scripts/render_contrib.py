@@ -49,12 +49,14 @@ def render_contrib_svg(calendar, stats, username):
             r_base = (bx + dx_w, by + dy_w)
 
             cubes_svg.append(
+                f'<g class="contribution-cube" style="animation-delay:{(w_idx * 7 + d_idx) * 3}ms">'
                 f'<polygon points="{l_pt[0]:.1f},{l_pt[1]:.1f} {b_pt[0]:.1f},{b_pt[1]:.1f} {b_base[0]:.1f},{b_base[1]:.1f} {l_base[0]:.1f},{l_base[1]:.1f}" '
                 f'fill="{colors["left"]}" stroke="{colors["stroke"]}" stroke-width="0.4"/>'
                 f'<polygon points="{r_pt[0]:.1f},{r_pt[1]:.1f} {b_pt[0]:.1f},{b_pt[1]:.1f} {b_base[0]:.1f},{b_base[1]:.1f} {r_base[0]:.1f},{r_base[1]:.1f}" '
                 f'fill="{colors["right"]}" stroke="{colors["stroke"]}" stroke-width="0.4"/>'
                 f'<polygon points="{t_pt[0]:.1f},{t_pt[1]:.1f} {r_pt[0]:.1f},{r_pt[1]:.1f} {b_pt[0]:.1f},{b_pt[1]:.1f} {l_pt[0]:.1f},{l_pt[1]:.1f}" '
                 f'fill="{colors["top"]}" stroke="{colors["stroke"]}" stroke-width="0.5"/>'
+                f"</g>"
             )
 
     cubes_markup = "\n    ".join(cubes_svg)
@@ -106,6 +108,23 @@ def render_contrib_svg(calendar, stats, username):
       .metric-tag {{ font-family: {CLAUDE_SANS_FONT}; font-size: 10.5px; font-weight: 600; letter-spacing: 0.3px; fill: {THEME['wine_glow']}; }}
       .metric-sub {{ font-family: {CLAUDE_SANS_FONT}; font-size: 10px; fill: {THEME['text_muted']}; }}
       .avg-text {{ font-family: {CLAUDE_SANS_FONT}; font-size: 11px; fill: {THEME['text_muted']}; }}
+      @keyframes cube-enter {{
+        from {{ opacity: 0; transform: translateY(7px); }}
+        to {{ opacity: 1; transform: translateY(0); }}
+      }}
+      @keyframes content-enter {{
+        from {{ opacity: 0; }}
+        to {{ opacity: 1; }}
+      }}
+      .contribution-cube {{
+        animation: cube-enter 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }}
+      .content-enter {{
+        animation: content-enter 550ms ease-out 180ms both;
+      }}
+      @media (prefers-reduced-motion: reduce) {{
+        .contribution-cube, .content-enter {{ animation: none; }}
+      }}
     </style>
   </defs>
 
@@ -114,7 +133,7 @@ def render_contrib_svg(calendar, stats, username):
   <rect x="0" y="0" width="{svg_w}" height="{svg_h}" rx="10" fill="url(#wineAura)"/>
 
   <!-- Integrated Top-Left Title -->
-  <g transform="translate(28, 28)">
+  <g transform="translate(28, 28)" class="content-enter">
     <text x="0" y="24" class="claude-serif" font-size="28" font-weight="700" fill="{THEME['text_main']}">Contribution Graph</text>
     <text x="0" y="45" class="claude-sans" font-size="12" fill="{THEME['text_muted']}">
       <tspan fill="{THEME['wine_glow']}" font-weight="600">{total_fmt}</tspan> contributions · {stats['total_range']}
@@ -127,7 +146,7 @@ def render_contrib_svg(calendar, stats, username):
   </g>
 
   <!-- Top-Right: Contributions Card -->
-  <g transform="translate(502, 24)">
+  <g transform="translate(502, 24)" class="content-enter">
     <rect width="374" height="120" rx="6" fill="url(#panelBg)" stroke="{THEME['panel_border']}" stroke-width="1"/>
     <circle cx="16" cy="18" r="3" fill="{THEME['wine_glow']}"/>
     <text x="26" y="22" class="card-header">Contributions</text>
@@ -154,7 +173,7 @@ def render_contrib_svg(calendar, stats, username):
   </g>
 
   <!-- Bottom-Left: Streaks Card -->
-  <g transform="translate(24, 346)">
+  <g transform="translate(24, 346)" class="content-enter">
     <rect width="264" height="100" rx="6" fill="url(#panelBg)" stroke="{THEME['panel_border']}" stroke-width="1"/>
     <circle cx="16" cy="18" r="3" fill="{THEME['wine_glow']}"/>
     <text x="26" y="22" class="card-header">Streaks</text>
@@ -172,7 +191,7 @@ def render_contrib_svg(calendar, stats, username):
   </g>
 
   <!-- Bottom Bar: Developer Stats & Rank -->
-  <g transform="translate(24, 458)">
+  <g transform="translate(24, 458)" class="content-enter">
     <rect width="852" height="94" rx="6" fill="url(#panelBg)" stroke="{THEME['panel_border']}" stroke-width="1"/>
 
     <g transform="translate(20, 16)">
