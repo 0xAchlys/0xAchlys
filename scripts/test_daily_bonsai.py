@@ -1,0 +1,93 @@
+import datetime
+import unittest
+import xml.etree.ElementTree as ET
+from unittest.mock import patch
+
+from github_client import _fetch_contribution_history
+from render_hero import _growth_fraction, render_hero_svg
+
+
+class ContributionHistoryTests(unittest.TestCase):
+    def test_fetches_complete_history_across_calendar_years(self):
+        def calendar_response(_query, _headers, variables):
+            start = datetime.date.fromisoformat(variables["from"][:10])
+            end = datetime.date.fromisoformat(variables["to"][:10])
+            days = []
+            current = start
+            while current <= end:
+                days.append({
+                    "date": current.isoformat(),
+                    "contributionCount": current.day % 5,
+                })
+                current += datetime.timedelta(days=1)
+            return {
+                "user": {
+                    "contributionsCollection": {
+                        "contributionCalendar": {
+                            "weeks": [{"contributionDays": days}],
+                        },
+                    },
+                },
+            }
+
+        with patch(
+            "github_client._graphql_request", side_effect=calendar_response
+        ) as request:
+            total, latest_day = _fetch_contribution_history(
+                {}, "octocat", datetime.date(2023, 12, 30), datetime.date(2024, 1, 2)
+            )
+
+        self.assertEqual((total, latest_day), (4, 2))
+        self.assertEqual(request.call_count, 2)
+
+    def test_rejects_incomplete_calendar(self):
+        response = {
+            "user": {
+                "contributionsCollection": {
+                    "contributionCalendar": {
+                        "weeks": [{"contributionDays": []}],
+                    },
+                },
+            },
+        }
+        with patch("github_client._graphql_request", return_value=response):
+            with self.assertRaisesRegex(RuntimeError, "calendar is incomplete"):
+                _fetch_contribution_history(
+                    {}, "octocat", datetime.date(2024, 1, 1), datetime.date(2024, 1, 1)
+                )
+
+
+class BonsaiGrowthTests(unittest.TestCase):
+    def test_growth_is_monotonic_and_saturates(self):
+        fractions = [
+            _growth_fraction(count)
+            for count in (0, 100, 1_000, 10_000, 100_000, 200_000)
+        ]
+
+        self.assertEqual(fractions[0], 0)
+        self.assertEqual(fractions[-1], 1)
+        self.assertEqual(fractions[-2], fractions[-1])
+        self.assertEqual(fractions, sorted(fractions))
+
+    def test_hero_displays_daily_and_lifetime_contributions(self):
+        svg = render_hero_svg(
+            {
+                "rank": "B",
+                "repos": 3,
+                "this_week": 5,
+                "current_streak": 0,
+                "best_day": 4,
+                "lifetime_contributions": 1_234,
+                "latest_day_contributions": 7,
+            },
+            367,
+            "octocat",
+        )
+
+        self.assertIn("+7 yesterday · 1,234 contributions", svg)
+        self.assertIn('viewBox="0 0 900 236"', svg)
+        ET.fromstring(svg)
+
+
+if __name__ == "__main__":
+    unittest.main()

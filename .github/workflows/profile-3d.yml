@@ -2,7 +2,7 @@ name: GitHub-Profile-3D-Contrib
 
 on:
   schedule:
-    - cron: "0 18 * * *" # Runs daily at 18:00 UTC
+    - cron: "20 0 * * *" # Runs shortly after the previous UTC day completes
   workflow_dispatch:
   push:
     branches:
@@ -10,6 +10,8 @@ on:
     paths:
       - 'scripts/generate_contribution_graph.py'
       - 'scripts/render_contrib.py'
+      - 'scripts/render_hero.py'
+      - 'scripts/github_client.py'
       - '.github/workflows/profile-3d.yml'
 
 permissions:

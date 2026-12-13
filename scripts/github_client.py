@@ -42,8 +42,111 @@ def calculate_rank(commits, prs, issues, repos):
     return rank, score, percentile
 
 
+CONTRIBUTION_CALENDAR_QUERY = """
+query($login: String!, $from: DateTime!, $to: DateTime!) {
+  user(login: $login) {
+    contributionsCollection(from: $from, to: $to) {
+      contributionCalendar {
+        weeks {
+          contributionDays {
+            date
+            contributionCount
+          }
+        }
+      }
+    }
+  }
+}
+"""
+
+
+def _graphql_request(query, headers, variables=None, timeout=20):
+    payload = {"query": query}
+    if variables is not None:
+        payload["variables"] = variables
+    req = urllib.request.Request(
+        "https://api.github.com/graphql",
+        data=json.dumps(payload).encode("utf-8"),
+        headers=headers,
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        response = json.loads(resp.read().decode("utf-8"))
+
+    if response.get("errors"):
+        raise RuntimeError(f"GitHub GraphQL request failed: {response['errors']}")
+    data = response.get("data")
+    if not isinstance(data, dict):
+        raise RuntimeError("GitHub GraphQL response is missing data")
+    return data
+
+
+def _fetch_contribution_history(headers, username, created_on, through_date):
+    """Return all-time daily contribution totals and the last complete day's count."""
+    if created_on > through_date:
+        return 0, 0
+
+    total_contributions = 0
+    latest_day_contributions = 0
+    window_start = created_on
+    while window_start <= through_date:
+        window_end = min(datetime.date(window_start.year, 12, 31), through_date)
+        variables = {
+            "login": username,
+            "from": f"{window_start.isoformat()}T00:00:00Z",
+            "to": f"{window_end.isoformat()}T23:59:59Z",
+        }
+        data = _graphql_request(
+            CONTRIBUTION_CALENDAR_QUERY,
+            headers,
+            variables,
+        )
+        user = data.get("user")
+        try:
+            weeks = user["contributionsCollection"]["contributionCalendar"]["weeks"]
+        except (TypeError, KeyError) as error:
+            raise RuntimeError("GitHub response is missing contribution-calendar data") from error
+
+        daily_counts = {}
+        for week in weeks:
+            for day in week["contributionDays"]:
+                contribution_date = datetime.date.fromisoformat(day["date"])
+                if not window_start <= contribution_date <= window_end:
+                    continue
+                contribution_count = day["contributionCount"]
+                if not isinstance(contribution_count, int) or contribution_count < 0:
+                    raise RuntimeError(
+                        f"Invalid contribution count for {contribution_date}"
+                    )
+                previous_count = daily_counts.get(contribution_date)
+                if previous_count is not None and previous_count != contribution_count:
+                    raise RuntimeError(
+                        f"Conflicting contribution counts for {contribution_date}"
+                    )
+                daily_counts[contribution_date] = contribution_count
+
+        expected_day_count = (window_end - window_start).days + 1
+        if len(daily_counts) != expected_day_count:
+            missing_date = next(
+                window_start + datetime.timedelta(days=offset)
+                for offset in range(expected_day_count)
+                if window_start + datetime.timedelta(days=offset) not in daily_counts
+            )
+            raise RuntimeError(
+                "GitHub contribution calendar is incomplete; "
+                f"missing {missing_date}"
+            )
+
+        total_contributions += sum(daily_counts.values())
+        latest_day_contributions = daily_counts.get(
+            through_date, latest_day_contributions
+        )
+        window_start = window_end + datetime.timedelta(days=1)
+
+    return total_contributions, latest_day_contributions
+
+
 def fetch_github_data(token, username):
-    """Fetch contribution calendar, commits, PRs, issues, and contributed repos from GitHub."""
+    """Fetch contribution history, calendar, commits, PRs, issues, and repositories."""
     headers = {
         "Authorization": f"bearer {token}",
         "User-Agent": "0xAchlys-Contribution-Builder",
@@ -54,6 +157,7 @@ def fetch_github_data(token, username):
     query = f"""
     query {{
       user(login: "{username}") {{
+        createdAt
         contributionsCollection {{
           totalCommitContributions
           restrictedContributionsCount
@@ -87,16 +191,10 @@ def fetch_github_data(token, username):
       }}
     }}
     """
-    req = urllib.request.Request(
-        "https://api.github.com/graphql",
-        data=json.dumps({"query": query}).encode("utf-8"),
-        headers=headers,
-    )
-
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-
-    u = data.get("data", {}).get("user", {})
+    data = _graphql_request(query, headers)
+    u = data.get("user") or {}
+    if not u:
+        raise RuntimeError(f"GitHub user {username!r} was not found")
     cc = u.get("contributionsCollection", {})
     cal = cc.get("contributionCalendar", {})
 
@@ -117,8 +215,8 @@ def fetch_github_data(token, username):
         print(f"Commit search fallback: {e}")
 
     commits = max(all_time_commits, commit_contributions, cal_total)
-    prs = max(data.get("data", {}).get("prs", {}).get("issueCount", 0), cc.get("totalPullRequestContributions", 0))
-    issues = max(data.get("data", {}).get("issues", {}).get("issueCount", 0), cc.get("totalIssueContributions", 0))
+    prs = max(data.get("prs", {}).get("issueCount", 0), cc.get("totalPullRequestContributions", 0))
+    issues = max(data.get("issues", {}).get("issueCount", 0), cc.get("totalIssueContributions", 0))
 
     repos = max(
         u.get("repositoriesContributedTo", {}).get("totalCount", 0),
@@ -126,9 +224,22 @@ def fetch_github_data(token, username):
         cc.get("totalRepositoryContributions", 0),
     )
 
+    created_on = datetime.datetime.fromisoformat(
+        u["createdAt"].replace("Z", "+00:00")
+    ).date()
+    through_date = (
+        datetime.datetime.now(datetime.timezone.utc).date()
+        - datetime.timedelta(days=1)
+    )
+    lifetime_contributions, latest_day_contributions = _fetch_contribution_history(
+        headers, username, created_on, through_date
+    )
+
     return {
         "calendar": cal,
         "commits": commits,
+        "lifetime_contributions": lifetime_contributions,
+        "latest_day_contributions": latest_day_contributions,
         "prs": prs,
         "issues": issues,
         "repos": repos,
@@ -208,6 +319,8 @@ def calculate_stats(calendar, raw_metrics):
         curr_range = "--"
 
     commits = raw_metrics.get("commits") or total
+    lifetime_contributions = raw_metrics.get("lifetime_contributions", total)
+    latest_day_contributions = raw_metrics.get("latest_day_contributions", 0)
     prs = raw_metrics.get("prs", 0)
     issues = raw_metrics.get("issues", 0)
     repos = raw_metrics.get("repos", 0)
@@ -226,6 +339,8 @@ def calculate_stats(calendar, raw_metrics):
         "current_streak": current_streak,
         "curr_range": curr_range,
         "commits": commits,
+        "lifetime_contributions": lifetime_contributions,
+        "latest_day_contributions": latest_day_contributions,
         "prs": prs,
         "issues": issues,
         "repos": repos,

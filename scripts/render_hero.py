@@ -1,5 +1,6 @@
-"""Commit-driven 2x2 pixel-art Wine-Blossom Bonsai hero card SVG renderer."""
+"""Contribution-driven 2x2 pixel-art Wine-Blossom Bonsai hero card SVG renderer."""
 
+import math
 import os
 import re
 
@@ -24,16 +25,20 @@ def read_existing_views(hero_path):
     return 367
 
 
-def _growth_stage(commits):
-    if commits < 100:
-        return 1, "I", commits / 100.0
-    if commits < 400:
-        return 2, "II", (commits - 100) / 300.0
-    if commits < 800:
-        return 3, "III", (commits - 400) / 400.0
-    if commits < 1500:
-        return 4, "IV", (commits - 800) / 700.0
-    return 5, "V", 1.0
+MAX_TREE_CONTRIBUTIONS = 100_000
+TREE_GROWTH_SCALE = 50
+MIN_TREE_SCALE = 0.10
+
+
+def _growth_fraction(contributions):
+    """Map lifetime contributions to gradual, saturating tree growth."""
+    bounded_contributions = min(max(0, contributions), MAX_TREE_CONTRIBUTIONS)
+    maximum_log = math.log1p(MAX_TREE_CONTRIBUTIONS / TREE_GROWTH_SCALE)
+    return math.log1p(bounded_contributions / TREE_GROWTH_SCALE) / maximum_log
+
+
+def _tree_scale(growth_fraction):
+    return MIN_TREE_SCALE + (1.0 - MIN_TREE_SCALE) * growth_fraction
 
 
 def _draw_sky_and_ground(base, rank, repos, this_week):
@@ -81,7 +86,7 @@ def _draw_sky_and_ground(base, rank, repos, this_week):
         base.put(fx, fy, fc)
 
 
-def _draw_pot_and_lantern(base, stage):
+def _draw_pot_and_lantern(base, growth_fraction):
     for gx in range(298, 371):
         col = "#9C254B" if 304 <= gx <= 324 else ("#7D1B3B" if gx < 354 else "#5C1029")
         base.put(gx, 89, col)
@@ -118,7 +123,7 @@ def _draw_pot_and_lantern(base, stage):
         if mx in (313, 359):
             base.put(mx + 1, 85, "#B8325A")
 
-    if stage < 3:
+    if growth_fraction < 0.28:
         return []
 
     base.hline(387, 394, 101, "#2A2330")
@@ -148,11 +153,23 @@ def _draw_pot_and_lantern(base, stage):
     ]
 
 
-def _draw_bonsai_wood(base, stage, sub_prog):
+def _draw_bonsai_wood(base, growth_fraction):
     b0, b1, b2, b3, b4 = "#19131F", "#2A2136", "#3E314F", "#56456B", "#715B8A"
     jin_d, jin_l = "#6E6875", "#A29BA8"
+    anchor_x, anchor_y = 333, 87
+    scale = _tree_scale(growth_fraction)
+
+    def grown_point(x, y):
+        return (
+            round(anchor_x + (x - anchor_x) * scale),
+            round(anchor_y + (y - anchor_y) * scale),
+        )
 
     def draw_wood(x0, y0, x1, y1, w_start, w_end, jin=False):
+        x0, y0 = grown_point(x0, y0)
+        x1, y1 = grown_point(x1, y1)
+        w_start = max(1, round(w_start * scale))
+        w_end = max(1, round(w_end * scale))
         steps = max(1, int(max(abs(x1 - x0), abs(y1 - y0)) * 2))
         for i in range(steps + 1):
             t = i / steps
@@ -174,14 +191,8 @@ def _draw_bonsai_wood(base, stage, sub_prog):
                     col = b2 if ox < w / 2 else b1
                 base.put(cx + ox, cy, col)
 
-    if stage == 1:
-        draw_wood(333, 86, 334, 81, 2, 1)
-        return
-    if stage == 2:
-        draw_wood(331, 86, 334, 79, 4, 2)
-        draw_wood(334, 79, 326, 72, 2, 1)
-        return
-
+    draw_wood(333, 87, 326, 88, 2, 1)
+    draw_wood(333, 87, 341, 88, 2, 1)
     draw_wood(320, 87, 331, 84, 2, 3)
     draw_wood(326, 87, 333, 83, 2, 4)
     draw_wood(346, 87, 337, 84, 2, 3)
@@ -202,24 +213,19 @@ def _draw_bonsai_wood(base, stage, sub_prog):
     draw_wood(323, 55, 310, 49, 3, 2)
     draw_wood(310, 49, 302, 44, 2, 1)
 
-    if stage >= 4:
-        draw_wood(336, 72, 354, 63, 4, 3)
-        draw_wood(354, 63, 372, 55, 3, 2)
-        draw_wood(372, 55, 384, 50, 2, 1, jin=True)
-        draw_wood(358, 61, 364, 53, 2, 1)
-        draw_wood(331, 46, 344, 40, 2, 1)
-        draw_wood(326, 49, 318, 43, 2, 1)
-        if sub_prog >= 0.35:
-            draw_wood(342, 67, 348, 57, 2, 1)
-        if sub_prog >= 0.7:
-            draw_wood(290, 58, 280, 62, 2, 1)
-
-    if stage >= 5:
-        draw_wood(382, 51, 394, 46, 2, 1)
-        draw_wood(274, 52, 262, 48, 2, 1)
+    draw_wood(333, 73, 354, 63, 4, 3)
+    draw_wood(354, 63, 372, 55, 3, 2)
+    draw_wood(372, 55, 384, 50, 2, 1, jin=True)
+    draw_wood(358, 61, 364, 53, 2, 1)
+    draw_wood(331, 46, 344, 40, 2, 1)
+    draw_wood(326, 49, 318, 43, 2, 1)
+    draw_wood(345, 67, 348, 57, 2, 1)
+    draw_wood(290, 58, 280, 62, 2, 1)
+    draw_wood(382, 51, 394, 46, 2, 1)
+    draw_wood(274, 52, 262, 48, 2, 1)
 
 
-def _draw_canopy(canopy, stage, sub_prog, this_week):
+def _draw_canopy(canopy, growth_fraction, this_week):
     def add_lobe(cx, cy, rx, ry):
         for gy in range(cy - ry, cy + ry + 1):
             for gx in range(cx - rx, cx + rx + 1):
@@ -253,66 +259,66 @@ def _draw_canopy(canopy, stage, sub_prog, this_week):
         canopy.put(cx, cy + 1, c_edge)
         canopy.put(cx, cy, c_core)
 
-    if stage == 1:
-        add_lobe(334, 78, 6, 4)
-        add_floret(334, 77, True)
-    elif stage == 2:
-        add_lobe(325, 70, 12, 6)
-        add_lobe(333, 73, 9, 5)
-        add_floret(323, 68, True)
-    elif stage == 3:
-        add_lobe(286, 52, 16, 7)
-        add_lobe(308, 45, 14, 6)
-        add_lobe(332, 37, 22, 9)
-        add_floret(330, 34, True)
-        add_floret(284, 50, False)
-    else:
-        add_lobe(276, 52, 18, 7)
-        add_lobe(292, 50, 14, 6)
-        add_lobe(306, 42, 16, 7)
-        add_lobe(324, 34, 18, 8)
-        add_lobe(338, 32, 20, 8)
-        add_lobe(350, 37, 14, 6)
-        add_lobe(354, 48, 16, 7)
-        add_lobe(374, 52, 18, 7)
-        add_lobe(388, 50, 12, 5)
+    scale = _tree_scale(growth_fraction)
+    anchor_x, anchor_y = 333, 87
 
-        if stage >= 5 or sub_prog >= 0.45:
-            add_lobe(264, 55, 11, 5)
-        if stage >= 5 or sub_prog >= 0.75:
-            add_lobe(394, 46, 12, 5)
+    def grown_point(x, y):
+        return (
+            round(anchor_x + (x - anchor_x) * scale),
+            round(anchor_y + (y - anchor_y) * scale),
+        )
 
-        tendrils = [(270, 59), (282, 59), (302, 49), (336, 40), (370, 59), (382, 57)]
-        for tx, ty in tendrils[:3 + int(sub_prog * 3)]:
-            canopy.put(tx, ty, "#8B1E3F")
-            canopy.put(tx, ty + 1, "#D9366B")
-            canopy.put(tx, ty + 2, "#FF7AA3")
+    pads = [
+        (276, 52, 18, 7), (292, 50, 14, 6), (306, 42, 16, 7),
+        (324, 34, 18, 8), (338, 32, 20, 8), (350, 37, 14, 6),
+        (354, 48, 16, 7), (374, 52, 18, 7), (388, 50, 12, 5),
+        (264, 55, 11, 5), (394, 46, 12, 5),
+    ]
+    for cx, cy, rx, ry in pads:
+        grown_x, grown_y = grown_point(cx, cy)
+        add_lobe(
+            grown_x,
+            grown_y,
+            max(1, round(rx * scale)),
+            max(1, round(ry * scale)),
+        )
 
-        floret_pts = [
-            (334, 28, True), (322, 31, True), (346, 33, False), (276, 48, True),
-            (304, 39, True), (374, 48, True), (354, 44, False), (290, 47, False),
-            (386, 47, True), (330, 36, False),
-        ]
-        for fx, fy, br in floret_pts[:min(len(floret_pts), max(4, this_week // 3 + 4))]:
-            add_floret(fx, fy, br)
+    tendrils = [(270, 59), (282, 59), (302, 49), (336, 40), (370, 59), (382, 57)]
+    tendril_height = max(1, round(3 * scale))
+    for tx, ty in tendrils:
+        grown_x, grown_y = grown_point(tx, ty)
+        for offset, color in enumerate(("#8B1E3F", "#D9366B", "#FF7AA3")[:tendril_height]):
+            canopy.put(grown_x, grown_y + offset, color)
+
+    floret_pts = [
+        (334, 28, True), (322, 31, True), (346, 33, False), (276, 48, True),
+        (304, 39, True), (374, 48, True), (354, 44, False), (290, 47, False),
+        (386, 47, True), (330, 36, False),
+    ]
+    floret_count = min(len(floret_pts), max(4, this_week // 3 + 4))
+    for fx, fy, bright in floret_pts[:floret_count]:
+        grown_x, grown_y = grown_point(fx, fy)
+        add_floret(grown_x, grown_y, bright)
 
 
 def render_hero_svg(stats, views_count, username):
     """Render 900x236 Hero Card SVG with a high-detail 2x2 pixel-art Wine-Blossom Bonsai & minimal inline view count."""
-    commits = stats["commits"]
+    lifetime_contributions = stats.get(
+        "lifetime_contributions", stats.get("commits", 0)
+    )
+    latest_day_contributions = stats.get("latest_day_contributions", 0)
     this_week = stats["this_week"]
     streak = stats["current_streak"]
     best_day = stats["best_day"]
-
-    stage, stage_roman, sub_prog = _growth_stage(commits)
+    growth_fraction = _growth_fraction(lifetime_contributions)
 
     base = PixelCanvas(size=2)
     canopy = PixelCanvas(size=2)
 
     _draw_sky_and_ground(base, stats["rank"], stats["repos"], this_week)
-    lantern_fx = _draw_pot_and_lantern(base, stage)
-    _draw_bonsai_wood(base, stage, sub_prog)
-    _draw_canopy(canopy, stage, sub_prog, this_week)
+    lantern_fx = _draw_pot_and_lantern(base, growth_fraction)
+    _draw_bonsai_wood(base, growth_fraction)
+    _draw_canopy(canopy, growth_fraction, this_week)
 
     petals_markup = ""
     if streak > 0:
@@ -408,7 +414,7 @@ def render_hero_svg(stats, views_count, username):
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#leftAura)"/>
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#bonsaiAura)"/>
 
-  <!-- Minimal Inline Profile Views Indicator (bottom-left, aligned with Stage label) -->
+  <!-- Minimal Inline Profile Views Indicator (bottom-left) -->
   <g transform="translate(44, 218)">
     <circle cx="3" cy="-4" r="2.6" fill="{THEME['wine_glow']}" class="live-dot"/>
     <text id="profile-views-count" x="13" y="0" class="claude-serif" font-size="13" font-weight="700" font-variant-numeric="tabular-nums">{views_inner}</text>
@@ -436,5 +442,5 @@ def render_hero_svg(stats, views_count, username):
     {fireflies_markup}
   </g>
 
-  <text x="868" y="220" text-anchor="end" class="claude-sans" font-size="10" font-weight="500" fill="{THEME['text_dim']}">Stage {stage_roman} · {commits:,} commits</text>
+  <text x="868" y="220" text-anchor="end" class="claude-sans" font-size="10" font-weight="500" fill="{THEME['text_dim']}">+{latest_day_contributions:,} yesterday · {lifetime_contributions:,} contributions</text>
 </svg>"""
