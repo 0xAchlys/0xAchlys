@@ -11,6 +11,11 @@
       <stop offset="55%" stop-color="#8B1E3F" stop-opacity="0.08"/>
       <stop offset="100%" stop-color="#0E0D12" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="moonlitHalo" cx="74%" cy="47%" r="22%">
+      <stop offset="0%" stop-color="#8E8A90" stop-opacity="0.10"/>
+      <stop offset="50%" stop-color="#6E5F7D" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#6E5F7D" stop-opacity="0"/>
+    </radialGradient>
     <radialGradient id="leftAura" cx="12%" cy="32%" r="38%">
       <stop offset="0%" stop-color="#8B1E3F" stop-opacity="0.10"/>
       <stop offset="100%" stop-color="#0E0D12" stop-opacity="0"/>
@@ -67,6 +72,7 @@
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#heroBg)"/>
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#leftAura)"/>
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#bonsaiAura)"/>
+  <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#moonlitHalo)"/>
 
   <!-- Minimal Inline Profile Views Indicator (bottom-left) -->
   <g transform="translate(44, 218)">
@@ -87,26 +93,27 @@
 
   <!-- Right Zone: High-Detail 2x2 Pixel-Art Bonsai -->
   <g shape-rendering="crispEdges">
+    <path class="pot-shadow" d="M594 204h8v-2h8v-2h116v2h8v2h8v2h-6v2h-12v2H612v-2h-12v-2h-6z" fill="#100D16" opacity="0.34"/>
     <rect x="544" y="26" width="2" height="2" fill="#3D1624"/>
     <rect x="756" y="28" width="2" height="2" fill="#3D1624"/>
     <rect x="608" y="30" width="2" height="2" fill="#2A2230"/>
-    <rect x="832" y="30" width="2" height="2" fill="#4E4359"/>
-    <rect x="834" y="30" width="2" height="2" fill="#6E5F7D"/>
-    <rect x="828" y="32" width="2" height="2" fill="#5E516B"/>
-    <rect x="830" y="32" width="2" height="2" fill="#8E8A90"/>
     <rect x="496" y="34" width="2" height="2" fill="#2A2230"/>
-    <rect x="826" y="34" width="2" height="2" fill="#6E5F7D"/>
-    <rect x="828" y="34" width="2" height="2" fill="#A8A2AC"/>
-    <rect x="826" y="36" width="2" height="2" fill="#6E5F7D"/>
-    <rect x="828" y="36" width="2" height="2" fill="#8E8A90"/>
-    <rect x="826" y="38" width="2" height="2" fill="#6E5F7D"/>
-    <rect x="828" y="38" width="2" height="2" fill="#A8A2AC"/>
-    <rect x="828" y="40" width="2" height="2" fill="#5E516B"/>
-    <rect x="830" y="40" width="2" height="2" fill="#8E8A90"/>
-    <rect x="832" y="42" width="2" height="2" fill="#4E4359"/>
-    <rect x="834" y="42" width="2" height="2" fill="#6E5F7D"/>
     <rect x="584" y="52" width="2" height="2" fill="#231B29"/>
+    <rect x="744" y="66" width="2" height="2" fill="#6E5F7D"/>
+    <rect x="746" y="66" width="2" height="2" fill="#8E8A90"/>
     <rect x="516" y="68" width="2" height="2" fill="#231B29"/>
+    <rect x="740" y="68" width="2" height="2" fill="#8E8A90"/>
+    <rect x="742" y="68" width="2" height="2" fill="#D8D2DA"/>
+    <rect x="738" y="70" width="2" height="2" fill="#8E8A90"/>
+    <rect x="740" y="70" width="2" height="2" fill="#F4EDF7"/>
+    <rect x="738" y="72" width="2" height="2" fill="#8E8A90"/>
+    <rect x="740" y="72" width="2" height="2" fill="#D8D2DA"/>
+    <rect x="738" y="74" width="2" height="2" fill="#8E8A90"/>
+    <rect x="740" y="74" width="2" height="2" fill="#F4EDF7"/>
+    <rect x="740" y="76" width="2" height="2" fill="#8E8A90"/>
+    <rect x="742" y="76" width="2" height="2" fill="#D8D2DA"/>
+    <rect x="744" y="78" width="2" height="2" fill="#6E5F7D"/>
+    <rect x="746" y="78" width="2" height="2" fill="#8E8A90"/>
     <rect x="848" y="84" width="2" height="2" fill="#2A2230"/>
     <rect x="488" y="96" width="2" height="2" fill="#2A2230"/>
     <rect x="804" y="116" width="2" height="2" fill="#231B29"/>
