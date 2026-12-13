@@ -55,8 +55,7 @@ def render_contrib_svg(calendar, stats, username):
             )
             if count > 0:
                 cubes_svg.append(
-                    f'<g class="contribution-cube" style="animation-delay:{(w_idx * 7 + d_idx) * 3}ms;'
-                    f'transform-origin:{b_base[0]:.1f}px {b_base[1]:.1f}px">'
+                    f'<g class="contribution-cube" style="animation-delay:{(w_idx * 7 + d_idx) * 3}ms">'
                     f'<polygon points="{l_pt[0]:.1f},{l_pt[1]:.1f} {b_pt[0]:.1f},{b_pt[1]:.1f} {b_base[0]:.1f},{b_base[1]:.1f} {l_base[0]:.1f},{l_base[1]:.1f}" '
                     f'fill="{colors["left"]}" stroke="{colors["stroke"]}" stroke-width="0.4"/>'
                     f'<polygon points="{r_pt[0]:.1f},{r_pt[1]:.1f} {b_pt[0]:.1f},{b_pt[1]:.1f} {b_base[0]:.1f},{b_base[1]:.1f} {r_base[0]:.1f},{r_base[1]:.1f}" '
@@ -116,11 +115,10 @@ def render_contrib_svg(calendar, stats, username):
       .metric-sub {{ font-family: {CLAUDE_SANS_FONT}; font-size: 10px; fill: {THEME['text_muted']}; }}
       .avg-text {{ font-family: {CLAUDE_SANS_FONT}; font-size: 11px; fill: {THEME['text_muted']}; }}
       @keyframes tower-grow {{
-        from {{ transform: scaleY(0); }}
-        to {{ transform: scaleY(1); }}
+        from {{ clip-path: inset(100% 0 0); }}
+        to {{ clip-path: inset(0); }}
       }}
       .contribution-cube {{
-        transform-box: view-box;
         animation: tower-grow 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
       }}
       @media (prefers-reduced-motion: reduce) {{
