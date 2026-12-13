@@ -86,6 +86,8 @@ class BonsaiGrowthTests(unittest.TestCase):
 
         self.assertIn("+7 yesterday · 1,234 contributions", svg)
         self.assertIn('viewBox="0 0 900 236"', svg)
+        self.assertIn('id="moonlitHalo"', svg)
+        self.assertIn('class="pot-shadow"', svg)
         ET.fromstring(svg)
 
 

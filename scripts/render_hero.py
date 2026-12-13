@@ -51,13 +51,13 @@ def _draw_sky_and_ground(base, rank, repos, this_week):
 
     if rank in ("A-", "A", "A+", "S"):
         for mx, my, mc in [
-            (416, 15, "#4E4359"), (417, 15, "#6E5F7D"),
-            (414, 16, "#5E516B"), (415, 16, "#8E8A90"),
-            (413, 17, "#6E5F7D"), (414, 17, "#A8A2AC"),
-            (413, 18, "#6E5F7D"), (414, 18, "#8E8A90"),
-            (413, 19, "#6E5F7D"), (414, 19, "#A8A2AC"),
-            (414, 20, "#5E516B"), (415, 20, "#8E8A90"),
-            (416, 21, "#4E4359"), (417, 21, "#6E5F7D"),
+            (372, 33, "#6E5F7D"), (373, 33, "#8E8A90"),
+            (370, 34, "#8E8A90"), (371, 34, "#D8D2DA"),
+            (369, 35, "#8E8A90"), (370, 35, "#F4EDF7"),
+            (369, 36, "#8E8A90"), (370, 36, "#D8D2DA"),
+            (369, 37, "#8E8A90"), (370, 37, "#F4EDF7"),
+            (370, 38, "#8E8A90"), (371, 38, "#D8D2DA"),
+            (372, 39, "#6E5F7D"), (373, 39, "#8E8A90"),
         ]:
             base.put(mx, my, mc)
 
@@ -357,6 +357,11 @@ def render_hero_svg(stats, views_count, username):
       <stop offset="55%" stop-color="{THEME['wine_primary']}" stop-opacity="0.08"/>
       <stop offset="100%" stop-color="{THEME['card_bg_start']}" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="moonlitHalo" cx="74%" cy="47%" r="22%">
+      <stop offset="0%" stop-color="#8E8A90" stop-opacity="0.10"/>
+      <stop offset="50%" stop-color="#6E5F7D" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#6E5F7D" stop-opacity="0"/>
+    </radialGradient>
     <radialGradient id="leftAura" cx="12%" cy="32%" r="38%">
       <stop offset="0%" stop-color="{THEME['wine_primary']}" stop-opacity="0.10"/>
       <stop offset="100%" stop-color="{THEME['card_bg_start']}" stop-opacity="0"/>
@@ -413,6 +418,7 @@ def render_hero_svg(stats, views_count, username):
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#heroBg)"/>
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#leftAura)"/>
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#bonsaiAura)"/>
+  <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#moonlitHalo)"/>
 
   <!-- Minimal Inline Profile Views Indicator (bottom-left) -->
   <g transform="translate(44, 218)">
@@ -433,6 +439,7 @@ def render_hero_svg(stats, views_count, username):
 
   <!-- Right Zone: High-Detail 2x2 Pixel-Art Bonsai -->
   <g shape-rendering="crispEdges">
+    <path class="pot-shadow" d="M594 204h8v-2h8v-2h116v2h8v2h8v2h-6v2h-12v2H612v-2h-12v-2h-6z" fill="#100D16" opacity="0.34"/>
     {base.to_svg()}
     {"\n    ".join(lantern_fx)}
     <g{canopy_cls}>
