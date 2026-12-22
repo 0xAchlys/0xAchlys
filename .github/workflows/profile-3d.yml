@@ -18,6 +18,10 @@ permissions:
   contents: write
 
 concurrency:
+  group: profile-svg-update
+  cancel-in-progress: false
+
+concurrency:
   group: profile-assets-update
   cancel-in-progress: false
 
