@@ -218,9 +218,10 @@ def fetch_github_data(token, username):
     prs = max(data.get("prs", {}).get("issueCount", 0), cc.get("totalPullRequestContributions", 0))
     issues = max(data.get("issues", {}).get("issueCount", 0), cc.get("totalIssueContributions", 0))
 
+    # ponytail: repositoriesContributedTo defaults to includeUserRepositories=false (external only), so summing with OWNER avoids double-counting
     repos = max(
-        u.get("repositoriesContributedTo", {}).get("totalCount", 0),
-        u.get("repositories", {}).get("totalCount", 0),
+        u.get("repositories", {}).get("totalCount", 0)
+        + u.get("repositoriesContributedTo", {}).get("totalCount", 0),
         cc.get("totalRepositoryContributions", 0),
     )
 
