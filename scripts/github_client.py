@@ -14,27 +14,27 @@ def calculate_rank(commits, prs, issues, repos):
     Compute global developer rank (S, A+, A, A-, B+, etc.) using CDF distributions,
     excluding total stars earned and weighted for systems/tooling engineers.
     """
-    c_score = exp_cdf(commits, 200)
-    p_score = exp_cdf(prs, 10)
-    i_score = exp_cdf(issues, 8)
-    r_score = exp_cdf(repos, 3)
+    c_score = exp_cdf(commits, 2500)
+    p_score = exp_cdf(prs, 150)
+    i_score = exp_cdf(issues, 100)
+    r_score = exp_cdf(repos, 30)
 
     score = (5.0 * c_score + 2.0 * r_score + 2.0 * p_score + 1.0 * i_score) / 10.0
     percentile = (1.0 - score) * 100
 
-    if percentile <= 5.0:
+    if percentile <= 1.0:
         rank = "S"
-    elif percentile <= 15.0:
+    elif percentile <= 5.0:
         rank = "A+"
-    elif percentile <= 28.0:
+    elif percentile <= 12.0:
         rank = "A"
-    elif percentile <= 42.0:
+    elif percentile <= 22.0:
         rank = "A-"
-    elif percentile <= 58.0:
+    elif percentile <= 38.0:
         rank = "B+"
-    elif percentile <= 72.0:
+    elif percentile <= 55.0:
         rank = "B"
-    elif percentile <= 85.0:
+    elif percentile <= 75.0:
         rank = "B-"
     else:
         rank = "C"
