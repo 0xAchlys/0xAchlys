@@ -513,6 +513,7 @@
     <g class="contribution-cube" style="animation-delay:1098ms"><polygon points="706.8,368.0 718.0,373.6 718.0,421.6 706.8,416.0" fill="#D9366B" stroke="#FF80A8" stroke-width="0.4"/><polygon points="729.2,368.0 718.0,373.6 718.0,421.6 729.2,416.0" fill="#A6224D" stroke="#FF80A8" stroke-width="0.4"/><polygon points="718.0,362.4 729.2,368.0 718.0,373.6 706.8,368.0" fill="#FF5C8D" stroke="#FF80A8" stroke-width="0.5"/></g>
     <polygon points="706.8,416.0 718.0,421.6 706.8,427.2 695.6,421.6" fill="#16151D" stroke="#221D27" stroke-width="0.4"/>
     <g class="contribution-cube" style="animation-delay:1101ms"><polygon points="695.6,393.6 706.8,399.2 706.8,427.2 695.6,421.6" fill="#942647" stroke="#D63C6B" stroke-width="0.4"/><polygon points="718.0,393.6 706.8,399.2 706.8,427.2 718.0,421.6" fill="#6E1833" stroke="#D63C6B" stroke-width="0.4"/><polygon points="706.8,388.0 718.0,393.6 706.8,399.2 695.6,393.6" fill="#B8325A" stroke="#D63C6B" stroke-width="0.5"/></g>
+    <polygon points="695.6,421.6 706.8,427.2 695.6,432.8 684.4,427.2" fill="#16151D" stroke="#221D27" stroke-width="0.4"/>
   </g>
 
   <!-- Top-Right: Contributions Card -->
@@ -529,7 +530,7 @@
     <g transform="translate(160, 40)">
       <text x="0" y="20" class="metric-val">101</text>
       <text x="0" y="37" class="metric-lbl">This week</text>
-      <text x="0" y="52" class="metric-sub">Dec 20 → Dec 23</text>
+      <text x="0" y="52" class="metric-sub">Dec 20 → Dec 24</text>
     </g>
     <g transform="translate(284, 40)">
       <text x="0" y="20" class="metric-val">99</text>
@@ -538,7 +539,7 @@
     </g>
 
     <text x="374" y="138" text-anchor="end" class="avg-text">
-      Average: <tspan fill="#B8325A" font-weight="700">3.07</tspan> / day
+      Average: <tspan fill="#B8325A" font-weight="700">3.06</tspan> / day
     </text>
   </g>
 
