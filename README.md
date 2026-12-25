@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/hero-card.svg?v=179" width="100%" alt="0xAchlys — Pixel Bonsai &amp; Profile Telemetry" />
+<img src="assets/hero-card.svg?v=180" width="100%" alt="0xAchlys — Pixel Bonsai &amp; Profile Telemetry" />
 
 <img src="assets/contribution-3d.svg?v=1798179489" width="100%" alt="0xAchlys Contribution Graph" />
 
