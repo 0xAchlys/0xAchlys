@@ -118,6 +118,8 @@ class BonsaiGrowthTests(unittest.TestCase):
         self.assertNotIn('fill="url(#lanternAura)"', renders[0])
         self.assertIn('fill="url(#lanternAura)"', renders[1])
         self.assertIn('fill="url(#lanternAura)"', renders[2])
+        for svg in renders:
+            self.assertIn('id="realistic-moon"', svg)
 
 
 if __name__ == "__main__":

@@ -46,68 +46,93 @@ def _element_stage(growth_fraction):
     return min(10, int(growth_fraction * 10) + 1)
 
 
-_MOON_HALO_OPACITY = (0.00, 0.03, 0.05, 0.07, 0.09, 0.11, 0.13, 0.15, 0.17, 0.19, 0.22)
+_MOON_HALO_OPACITY = (0.00, 0.04, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24, 0.27, 0.32)
 _LANTERN_AURA_OPACITY = (0.00, 0.00, 0.03, 0.06, 0.09, 0.12, 0.17, 0.22, 0.27, 0.33, 0.40)
 _MOON_PHASE_ANGLES = (
     0.0,
-    math.pi,       # Stage 1: New moon
-    2.55,          # Stage 2: Thin young crescent
-    2.15,          # Stage 3: Waxing crescent
-    1.80,          # Stage 4: Wide crescent
-    math.pi / 2.0, # Stage 5: First quarter
-    1.25,          # Stage 6: Waxing gibbous
-    0.90,          # Stage 7: Bright gibbous
-    0.52,          # Stage 8: Nearly full
-    0.22,          # Stage 9: Full moon
-    0.0,           # Stage 10: Super full moon
+    0.0,            # Stage 1: New moon
+    0.58,           # Stage 2: Young crescent
+    0.88,           # Stage 3: Waxing crescent
+    1.16,           # Stage 4: Wide crescent
+    1.44,           # Stage 5: Waxing quarter (off dead-90° so it never looks chopped)
+    1.76,           # Stage 6: Early gibbous
+    2.08,           # Stage 7: Waxing gibbous
+    2.40,           # Stage 8: Bright gibbous
+    2.74,           # Stage 9: Almost full
+    math.pi,        # Stage 10: Super full moon
 )
-_MOON_MARIA = {
-    (-2, -2), (-1, -2), (-1, -1), (0, -1), (-2, -1),
-    (1, 0), (2, 0), (2, 1), (1, 1), (0, 2), (-1, 2),
-}
-_MOON_LIT_RAMP = ("#2E2638", "#4A3E59", "#6E5F7D", "#8E8A90", "#B5AEB8", "#D8D2DA", "#F4EDF7")
-_MOON_DARK_RAMP = ("#18131E", "#1E1826", "#251E2E")
 
 
-def _ramp_color(ramp, t):
-    return ramp[max(0, min(len(ramp) - 1, int(round(t * (len(ramp) - 1)))))]
-
-
-def _draw_moon(base, stage):
-    """Draw 3D sphere-shaded lunar phase 1..10 at (372, 34), radius 5."""
-    cx, cy, r = 372, 34, 5
+def _render_realistic_moon(stage, cx=744.0, cy=52.0, r=15.0):
+    """Build SVG <defs> and <g id='realistic-moon'> for lunar phase 1..10."""
     theta = _MOON_PHASE_ANGLES[stage]
-    lx, ly, lz = -math.sin(theta), -0.18, math.cos(theta)
-    norm = math.sqrt(lx * lx + ly * ly + lz * lz)
-    lx, ly, lz = lx / norm, ly / norm, lz / norm
+    rx = r * abs(math.cos(theta))
+    sweep = 0 if theta < math.pi / 2.0 else 1
 
-    for gy in range(cy - r, cy + r + 1):
-        for gx in range(cx - r, cx + r + 1):
-            dx, dy = (gx - cx) / r, (gy - cy) / r
-            d2 = dx * dx + dy * dy
-            if d2 > 1.0:
-                continue
-            nz = math.sqrt(max(0.0, 1.0 - d2))
-            ndotl = dx * lx + dy * ly + nz * lz
-            is_maria = (gx - cx, gy - cy) in _MOON_MARIA
-            limb = 0.72 + 0.28 * nz
-            if ndotl <= -0.04:
-                es = 0.25 if stage == 1 else (0.20 if is_maria else 0.55)
-                col = _ramp_color(_MOON_DARK_RAMP, es * limb)
-            else:
-                b = (min(1.0, (ndotl + 0.04) / 0.85) ** 0.72) * limb
-                if is_maria:
-                    b *= 0.82
-                if stage == 10 and d2 >= 0.74:
-                    col = "#FFE0EA" if b > 0.75 else "#FFA3BF"
-                else:
-                    col = _ramp_color(_MOON_LIT_RAMP, b)
-            base.put(gx, gy, col)
+    if stage == 1:
+        mask_shape = ""
+    elif stage == 10 or abs(theta - math.pi) < 0.02:
+        mask_shape = f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r + 1.0:.1f}" fill="#FFFFFF"/>'
+    elif abs(rx) < 0.05:
+        mask_shape = f'<path d="M {cx:.1f},{cy - r:.1f} A {r:.1f},{r:.1f} 0 0,1 {cx:.1f},{cy + r:.1f} Z" fill="#FFFFFF" filter="url(#moonPenumbra)"/>'
+    else:
+        mask_shape = f'<path d="M {cx:.1f},{cy - r:.1f} A {r:.1f},{r:.1f} 0 0,1 {cx:.1f},{cy + r:.1f} A {rx:.2f},{r:.1f} 0 0,{sweep} {cx:.1f},{cy - r:.1f} Z" fill="#FFFFFF" filter="url(#moonPenumbra)"/>'
 
-    if stage >= 9:
-        rim = "#4A3E59" if stage == 9 else "#6E2A45"
-        for sx, sy in ((cx, cy - r - 1), (cx, cy + r + 1), (cx - r - 1, cy), (cx + r + 1, cy)):
-            base.put(sx, sy, rim)
+    rim_stroke = "#FFA3BF" if stage == 10 else "#6E5F7D"
+    rim_op = 0.36 if stage == 10 else 0.12
+
+    moon_defs = f"""    <clipPath id="moonClip">
+      <circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}"/>
+    </clipPath>
+    <filter id="moonPenumbra" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="1.9"/>
+    </filter>
+    <radialGradient id="moonSurface" cx="46%" cy="40%" r="62%">
+      <stop offset="0%" stop-color="#FAF6FC"/>
+      <stop offset="50%" stop-color="#E2DBE8"/>
+      <stop offset="82%" stop-color="#A69DB2"/>
+      <stop offset="100%" stop-color="#6B617A"/>
+    </radialGradient>
+    <radialGradient id="moonEarthshine" cx="38%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#2D2539"/>
+      <stop offset="70%" stop-color="#1D1726"/>
+      <stop offset="100%" stop-color="#14101B"/>
+    </radialGradient>
+    <radialGradient id="moonLimb" cx="50%" cy="50%" r="50%">
+      <stop offset="66%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="90%" stop-color="#120E19" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0A0710" stop-opacity="0.48"/>
+    </radialGradient>
+    <mask id="moonPhaseMask">
+      <rect x="{cx - r - 8:.1f}" y="{cy - r - 8:.1f}" width="{(r + 8) * 2:.1f}" height="{(r + 8) * 2:.1f}" fill="#000000"/>
+      {mask_shape}
+    </mask>"""
+
+    moon_markup = f"""  <g id="realistic-moon">
+    <g clip-path="url(#moonClip)">
+      <circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="url(#moonEarthshine)"/>
+      <g mask="url(#moonPhaseMask)">
+        <circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="url(#moonSurface)"/>
+        <ellipse cx="{cx - 4.2:.1f}" cy="{cy - 3.6:.1f}" rx="4.8" ry="3.6" transform="rotate(-18 {cx - 4.2:.1f} {cy - 3.6:.1f})" fill="#7A7188" opacity="0.34"/>
+        <ellipse cx="{cx + 2.2:.1f}" cy="{cy - 4.2:.1f}" rx="3.1" ry="2.6" fill="#726980" opacity="0.30"/>
+        <ellipse cx="{cx + 5.2:.1f}" cy="{cy - 0.6:.1f}" rx="3.8" ry="3.1" transform="rotate(20 {cx + 5.2:.1f} {cy - 0.6:.1f})" fill="#6C637A" opacity="0.32"/>
+        <ellipse cx="{cx - 7.6:.1f}" cy="{cy + 1.2:.1f}" rx="3.4" ry="5.2" transform="rotate(-12 {cx - 7.6:.1f} {cy + 1.2:.1f})" fill="#7E758C" opacity="0.28"/>
+        <ellipse cx="{cx + 9.2:.1f}" cy="{cy - 2.4:.1f}" rx="1.8" ry="2.2" fill="#635A70" opacity="0.35"/>
+        <ellipse cx="{cx + 1.8:.1f}" cy="{cy + 4.4:.1f}" rx="3.2" ry="2.0" transform="rotate(-10 {cx + 1.8:.1f} {cy + 4.4:.1f})" fill="#756C82" opacity="0.24"/>
+        <circle cx="{cx - 1.5:.1f}" cy="{cy + 8.5:.1f}" r="1.4" fill="#6A6178" opacity="0.32"/>
+        <circle cx="{cx - 1.1:.1f}" cy="{cy + 8.1:.1f}" r="1.0" fill="#FAF6FC" opacity="0.35"/>
+        <circle cx="{cx - 5.0:.1f}" cy="{cy + 3.2:.1f}" r="1.1" fill="#6A6178" opacity="0.28"/>
+        <circle cx="{cx - 4.7:.1f}" cy="{cy + 2.9:.1f}" r="0.7" fill="#FAF6FC" opacity="0.30"/>
+        <circle cx="{cx + 4.0:.1f}" cy="{cy + 5.8:.1f}" r="1.0" fill="#635A70" opacity="0.30"/>
+        <circle cx="{cx + 6.8:.1f}" cy="{cy - 5.8:.1f}" r="0.9" fill="#635A70" opacity="0.26"/>
+        <circle cx="{cx - 2.4:.1f}" cy="{cy - 6.8:.1f}" r="0.8" fill="#FAF6FC" opacity="0.24"/>
+        <circle cx="{cx + 0.8:.1f}" cy="{cy + 1.6:.1f}" r="0.7" fill="#5D556A" opacity="0.24"/>
+      </g>
+      <circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="url(#moonLimb)"/>
+    </g>
+    <circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="none" stroke="{rim_stroke}" stroke-width="0.6" opacity="{rim_op:.2f}"/>
+  </g>"""
+    return moon_defs, moon_markup
 
 
 def _draw_sky_and_ground(base, stage, repos, this_week):
@@ -117,8 +142,6 @@ def _draw_sky_and_ground(base, stage, repos, this_week):
         (244, 48, "#2A2230"), (402, 58, "#231B29"), (292, 26, "#231B29"),
     ]:
         base.put(sx, sy, sc)
-
-    _draw_moon(base, stage)
 
     for gx in range(244, 426):
         if gx % 3 != 0 or (295 <= gx <= 375):
@@ -478,6 +501,7 @@ def render_hero_svg(stats, views_count, username):
 
     stage = _element_stage(growth_fraction)
     moon_op = _MOON_HALO_OPACITY[stage]
+    moon_defs, moon_markup = _render_realistic_moon(stage)
     lantern_op = _LANTERN_AURA_OPACITY[stage]
     lantern_halo_rect = (
         '\n  <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#lanternAura)"/>'
@@ -529,11 +553,13 @@ def render_hero_svg(stats, views_count, username):
       <stop offset="55%" stop-color="{THEME['wine_primary']}" stop-opacity="0.08"/>
       <stop offset="100%" stop-color="{THEME['card_bg_start']}" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="moonlitHalo" cx="82.7%" cy="28.8%" r="16%">
-      <stop offset="0%" stop-color="#D8D2DA" stop-opacity="{moon_op:.2f}"/>
-      <stop offset="50%" stop-color="#6E5F7D" stop-opacity="{moon_op * 0.45:.3f}"/>
+    <radialGradient id="moonlitHalo" gradientUnits="userSpaceOnUse" cx="744.0" cy="52.0" r="44">
+      <stop offset="0%" stop-color="#ECE5F2" stop-opacity="{moon_op:.2f}"/>
+      <stop offset="38%" stop-color="#9A8CA8" stop-opacity="{moon_op * 0.42:.3f}"/>
+      <stop offset="72%" stop-color="#6E5F7D" stop-opacity="{moon_op * 0.14:.3f}"/>
       <stop offset="100%" stop-color="#6E5F7D" stop-opacity="0"/>
     </radialGradient>
+{moon_defs}
     <radialGradient id="lanternAura" cx="86.8%" cy="75.5%" r="10%">
       <stop offset="0%" stop-color="#FF5C8D" stop-opacity="{lantern_op:.2f}"/>
       <stop offset="55%" stop-color="#B8325A" stop-opacity="{lantern_op * 0.35:.3f}"/>
@@ -596,6 +622,7 @@ def render_hero_svg(stats, views_count, username):
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#leftAura)"/>
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#bonsaiAura)"/>
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#moonlitHalo)"/>{lantern_halo_rect}
+{moon_markup}
 
   <!-- Minimal Inline Profile Views Indicator (bottom-left) -->
   <g transform="translate(44, 218)">
