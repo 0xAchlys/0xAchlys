@@ -11,11 +11,38 @@
       <stop offset="55%" stop-color="#8B1E3F" stop-opacity="0.08"/>
       <stop offset="100%" stop-color="#0E0D12" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="moonlitHalo" cx="82.7%" cy="28.8%" r="16%">
-      <stop offset="0%" stop-color="#D8D2DA" stop-opacity="0.11"/>
-      <stop offset="50%" stop-color="#6E5F7D" stop-opacity="0.050"/>
+    <radialGradient id="moonlitHalo" gradientUnits="userSpaceOnUse" cx="744.0" cy="52.0" r="44">
+      <stop offset="0%" stop-color="#ECE5F2" stop-opacity="0.15"/>
+      <stop offset="38%" stop-color="#9A8CA8" stop-opacity="0.063"/>
+      <stop offset="72%" stop-color="#6E5F7D" stop-opacity="0.021"/>
       <stop offset="100%" stop-color="#6E5F7D" stop-opacity="0"/>
     </radialGradient>
+    <clipPath id="moonClip">
+      <circle cx="744.0" cy="52.0" r="15.0"/>
+    </clipPath>
+    <filter id="moonPenumbra" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="1.9"/>
+    </filter>
+    <radialGradient id="moonSurface" cx="46%" cy="40%" r="62%">
+      <stop offset="0%" stop-color="#FAF6FC"/>
+      <stop offset="50%" stop-color="#E2DBE8"/>
+      <stop offset="82%" stop-color="#A69DB2"/>
+      <stop offset="100%" stop-color="#6B617A"/>
+    </radialGradient>
+    <radialGradient id="moonEarthshine" cx="38%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#2D2539"/>
+      <stop offset="70%" stop-color="#1D1726"/>
+      <stop offset="100%" stop-color="#14101B"/>
+    </radialGradient>
+    <radialGradient id="moonLimb" cx="50%" cy="50%" r="50%">
+      <stop offset="66%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="90%" stop-color="#120E19" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0A0710" stop-opacity="0.48"/>
+    </radialGradient>
+    <mask id="moonPhaseMask">
+      <rect x="721.0" y="29.0" width="46.0" height="46.0" fill="#000000"/>
+      <path d="M 744.0,37.0 A 15.0,15.0 0 0,1 744.0,67.0 A 1.96,15.0 0 0,0 744.0,37.0 Z" fill="#FFFFFF" filter="url(#moonPenumbra)"/>
+    </mask>
     <radialGradient id="lanternAura" cx="86.8%" cy="75.5%" r="10%">
       <stop offset="0%" stop-color="#FF5C8D" stop-opacity="0.12"/>
       <stop offset="55%" stop-color="#B8325A" stop-opacity="0.042"/>
@@ -79,6 +106,30 @@
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#bonsaiAura)"/>
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#moonlitHalo)"/>
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#lanternAura)"/>
+  <g id="realistic-moon">
+    <g clip-path="url(#moonClip)">
+      <circle cx="744.0" cy="52.0" r="15.0" fill="url(#moonEarthshine)"/>
+      <g mask="url(#moonPhaseMask)">
+        <circle cx="744.0" cy="52.0" r="15.0" fill="url(#moonSurface)"/>
+        <ellipse cx="739.8" cy="48.4" rx="4.8" ry="3.6" transform="rotate(-18 739.8 48.4)" fill="#7A7188" opacity="0.34"/>
+        <ellipse cx="746.2" cy="47.8" rx="3.1" ry="2.6" fill="#726980" opacity="0.30"/>
+        <ellipse cx="749.2" cy="51.4" rx="3.8" ry="3.1" transform="rotate(20 749.2 51.4)" fill="#6C637A" opacity="0.32"/>
+        <ellipse cx="736.4" cy="53.2" rx="3.4" ry="5.2" transform="rotate(-12 736.4 53.2)" fill="#7E758C" opacity="0.28"/>
+        <ellipse cx="753.2" cy="49.6" rx="1.8" ry="2.2" fill="#635A70" opacity="0.35"/>
+        <ellipse cx="745.8" cy="56.4" rx="3.2" ry="2.0" transform="rotate(-10 745.8 56.4)" fill="#756C82" opacity="0.24"/>
+        <circle cx="742.5" cy="60.5" r="1.4" fill="#6A6178" opacity="0.32"/>
+        <circle cx="742.9" cy="60.1" r="1.0" fill="#FAF6FC" opacity="0.35"/>
+        <circle cx="739.0" cy="55.2" r="1.1" fill="#6A6178" opacity="0.28"/>
+        <circle cx="739.3" cy="54.9" r="0.7" fill="#FAF6FC" opacity="0.30"/>
+        <circle cx="748.0" cy="57.8" r="1.0" fill="#635A70" opacity="0.30"/>
+        <circle cx="750.8" cy="46.2" r="0.9" fill="#635A70" opacity="0.26"/>
+        <circle cx="741.6" cy="45.2" r="0.8" fill="#FAF6FC" opacity="0.24"/>
+        <circle cx="744.8" cy="53.6" r="0.7" fill="#5D556A" opacity="0.24"/>
+      </g>
+      <circle cx="744.0" cy="52.0" r="15.0" fill="url(#moonLimb)"/>
+    </g>
+    <circle cx="744.0" cy="52.0" r="15.0" fill="none" stroke="#6E5F7D" stroke-width="0.6" opacity="0.12"/>
+  </g>
 
   <!-- Minimal Inline Profile Views Indicator (bottom-left) -->
   <g transform="translate(44, 218)">
@@ -105,57 +156,7 @@
     <rect x="608" y="30" width="2" height="2" fill="#2A2230"/>
     <rect x="496" y="34" width="2" height="2" fill="#2A2230"/>
     <rect x="584" y="52" width="2" height="2" fill="#231B29"/>
-    <rect x="744" y="58" width="2" height="2" fill="#6E5F7D"/>
-    <rect x="738" y="60" width="4" height="2" fill="#B5AEB8"/>
-    <rect x="742" y="60" width="2" height="2" fill="#8E8A90"/>
-    <rect x="744" y="60" width="2" height="2" fill="#6E5F7D"/>
-    <rect x="746" y="60" width="6" height="2" fill="#1E1826"/>
-    <rect x="736" y="62" width="2" height="2" fill="#B5AEB8"/>
-    <rect x="738" y="62" width="2" height="2" fill="#D8D2DA"/>
-    <rect x="740" y="62" width="2" height="2" fill="#B5AEB8"/>
-    <rect x="742" y="62" width="2" height="2" fill="#8E8A90"/>
-    <rect x="744" y="62" width="2" height="2" fill="#6E5F7D"/>
-    <rect x="746" y="62" width="8" height="2" fill="#1E1826"/>
-    <rect x="736" y="64" width="4" height="2" fill="#D8D2DA"/>
-    <rect x="740" y="64" width="2" height="2" fill="#8E8A90"/>
-    <rect x="742" y="64" width="2" height="2" fill="#6E5F7D"/>
-    <rect x="744" y="64" width="2" height="2" fill="#4A3E59"/>
-    <rect x="746" y="64" width="8" height="2" fill="#1E1826"/>
-    <rect x="736" y="66" width="4" height="2" fill="#D8D2DA"/>
-    <rect x="740" y="66" width="2" height="2" fill="#8E8A90"/>
-    <rect x="742" y="66" width="2" height="2" fill="#6E5F7D"/>
-    <rect x="744" y="66" width="2" height="2" fill="#4A3E59"/>
-    <rect x="746" y="66" width="8" height="2" fill="#1E1826"/>
     <rect x="516" y="68" width="2" height="2" fill="#231B29"/>
-    <rect x="734" y="68" width="2" height="2" fill="#B5AEB8"/>
-    <rect x="736" y="68" width="4" height="2" fill="#D8D2DA"/>
-    <rect x="740" y="68" width="2" height="2" fill="#B5AEB8"/>
-    <rect x="742" y="68" width="2" height="2" fill="#6E5F7D"/>
-    <rect x="744" y="68" width="2" height="2" fill="#4A3E59"/>
-    <rect x="746" y="68" width="4" height="2" fill="#18131E"/>
-    <rect x="750" y="68" width="6" height="2" fill="#1E1826"/>
-    <rect x="736" y="70" width="2" height="2" fill="#D8D2DA"/>
-    <rect x="738" y="70" width="2" height="2" fill="#B5AEB8"/>
-    <rect x="740" y="70" width="2" height="2" fill="#8E8A90"/>
-    <rect x="742" y="70" width="2" height="2" fill="#6E5F7D"/>
-    <rect x="744" y="70" width="2" height="2" fill="#2E2638"/>
-    <rect x="746" y="70" width="4" height="2" fill="#18131E"/>
-    <rect x="750" y="70" width="4" height="2" fill="#1E1826"/>
-    <rect x="736" y="72" width="2" height="2" fill="#D8D2DA"/>
-    <rect x="738" y="72" width="2" height="2" fill="#B5AEB8"/>
-    <rect x="740" y="72" width="2" height="2" fill="#8E8A90"/>
-    <rect x="742" y="72" width="2" height="2" fill="#4A3E59"/>
-    <rect x="744" y="72" width="2" height="2" fill="#18131E"/>
-    <rect x="746" y="72" width="8" height="2" fill="#1E1826"/>
-    <rect x="736" y="74" width="4" height="2" fill="#B5AEB8"/>
-    <rect x="740" y="74" width="2" height="2" fill="#8E8A90"/>
-    <rect x="742" y="74" width="2" height="2" fill="#4A3E59"/>
-    <rect x="744" y="74" width="10" height="2" fill="#1E1826"/>
-    <rect x="738" y="76" width="2" height="2" fill="#8E8A90"/>
-    <rect x="740" y="76" width="2" height="2" fill="#6E5F7D"/>
-    <rect x="742" y="76" width="2" height="2" fill="#4A3E59"/>
-    <rect x="744" y="76" width="8" height="2" fill="#1E1826"/>
-    <rect x="744" y="78" width="2" height="2" fill="#1E1826"/>
     <rect x="848" y="84" width="2" height="2" fill="#2A2230"/>
     <rect x="488" y="96" width="2" height="2" fill="#2A2230"/>
     <rect x="804" y="116" width="2" height="2" fill="#231B29"/>
