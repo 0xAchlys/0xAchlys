@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 from unittest.mock import patch
 
 from github_client import _fetch_contribution_history
-from render_hero import _growth_fraction, render_hero_svg
+from render_hero import _element_stage, _growth_fraction, render_hero_svg
 
 
 class ContributionHistoryTests(unittest.TestCase):
@@ -89,6 +89,35 @@ class BonsaiGrowthTests(unittest.TestCase):
         self.assertIn('id="moonlitHalo"', svg)
         self.assertIn('class="pot-shadow"', svg)
         ET.fromstring(svg)
+
+    def test_moon_and_lantern_progress_in_ten_stages(self):
+        stages = [_element_stage(i / 10) for i in range(11)]
+        self.assertEqual(stages[0], 1)
+        self.assertEqual(stages[-1], 10)
+        self.assertEqual(stages, sorted(stages))
+        self.assertEqual(set(stages), set(range(1, 11)))
+
+        renders = []
+        for contribs in (0, 1122, 100_000):
+            svg = render_hero_svg(
+                {
+                    "rank": "B-",
+                    "repos": 26,
+                    "this_week": 12,
+                    "current_streak": 0,
+                    "best_day": 10,
+                    "lifetime_contributions": contribs,
+                    "latest_day_contributions": 1,
+                },
+                180,
+                "0xAchlys",
+            )
+            ET.fromstring(svg)
+            renders.append(svg)
+        self.assertEqual(len(set(renders)), 3)
+        self.assertNotIn('fill="url(#lanternAura)"', renders[0])
+        self.assertIn('fill="url(#lanternAura)"', renders[1])
+        self.assertIn('fill="url(#lanternAura)"', renders[2])
 
 
 if __name__ == "__main__":

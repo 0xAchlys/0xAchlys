@@ -41,7 +41,76 @@ def _tree_scale(growth_fraction):
     return MIN_TREE_SCALE + (1.0 - MIN_TREE_SCALE) * growth_fraction
 
 
-def _draw_sky_and_ground(base, rank, repos, this_week):
+def _element_stage(growth_fraction):
+    """Map continuous growth_fraction (0..1) into discrete stages 1..10."""
+    return min(10, int(growth_fraction * 10) + 1)
+
+
+_MOON_HALO_OPACITY = (0.00, 0.03, 0.05, 0.07, 0.09, 0.11, 0.13, 0.15, 0.17, 0.19, 0.22)
+_LANTERN_AURA_OPACITY = (0.00, 0.00, 0.03, 0.06, 0.09, 0.12, 0.17, 0.22, 0.27, 0.33, 0.40)
+_MOON_PHASE_ANGLES = (
+    0.0,
+    math.pi,       # Stage 1: New moon
+    2.55,          # Stage 2: Thin young crescent
+    2.15,          # Stage 3: Waxing crescent
+    1.80,          # Stage 4: Wide crescent
+    math.pi / 2.0, # Stage 5: First quarter
+    1.25,          # Stage 6: Waxing gibbous
+    0.90,          # Stage 7: Bright gibbous
+    0.52,          # Stage 8: Nearly full
+    0.22,          # Stage 9: Full moon
+    0.0,           # Stage 10: Super full moon
+)
+_MOON_MARIA = {
+    (-2, -2), (-1, -2), (-1, -1), (0, -1), (-2, -1),
+    (1, 0), (2, 0), (2, 1), (1, 1), (0, 2), (-1, 2),
+}
+_MOON_LIT_RAMP = ("#2E2638", "#4A3E59", "#6E5F7D", "#8E8A90", "#B5AEB8", "#D8D2DA", "#F4EDF7")
+_MOON_DARK_RAMP = ("#18131E", "#1E1826", "#251E2E")
+
+
+def _ramp_color(ramp, t):
+    return ramp[max(0, min(len(ramp) - 1, int(round(t * (len(ramp) - 1)))))]
+
+
+def _draw_moon(base, stage):
+    """Draw 3D sphere-shaded lunar phase 1..10 at (372, 34), radius 5."""
+    cx, cy, r = 372, 34, 5
+    theta = _MOON_PHASE_ANGLES[stage]
+    lx, ly, lz = -math.sin(theta), -0.18, math.cos(theta)
+    norm = math.sqrt(lx * lx + ly * ly + lz * lz)
+    lx, ly, lz = lx / norm, ly / norm, lz / norm
+
+    for gy in range(cy - r, cy + r + 1):
+        for gx in range(cx - r, cx + r + 1):
+            dx, dy = (gx - cx) / r, (gy - cy) / r
+            d2 = dx * dx + dy * dy
+            if d2 > 1.0:
+                continue
+            nz = math.sqrt(max(0.0, 1.0 - d2))
+            ndotl = dx * lx + dy * ly + nz * lz
+            is_maria = (gx - cx, gy - cy) in _MOON_MARIA
+            limb = 0.72 + 0.28 * nz
+            if ndotl <= -0.04:
+                es = 0.25 if stage == 1 else (0.20 if is_maria else 0.55)
+                col = _ramp_color(_MOON_DARK_RAMP, es * limb)
+            else:
+                b = (min(1.0, (ndotl + 0.04) / 0.85) ** 0.72) * limb
+                if is_maria:
+                    b *= 0.82
+                if stage == 10 and d2 >= 0.74:
+                    col = "#FFE0EA" if b > 0.75 else "#FFA3BF"
+                else:
+                    col = _ramp_color(_MOON_LIT_RAMP, b)
+            base.put(gx, gy, col)
+
+    if stage >= 9:
+        rim = "#4A3E59" if stage == 9 else "#6E2A45"
+        for sx, sy in ((cx, cy - r - 1), (cx, cy + r + 1), (cx - r - 1, cy), (cx + r + 1, cy)):
+            base.put(sx, sy, rim)
+
+
+def _draw_sky_and_ground(base, stage, repos, this_week):
     for sx, sy, sc in [
         (248, 17, "#2A2230"), (272, 13, "#3D1624"), (304, 15, "#2A2230"),
         (378, 14, "#3D1624"), (258, 34, "#231B29"), (424, 42, "#2A2230"),
@@ -49,17 +118,7 @@ def _draw_sky_and_ground(base, rank, repos, this_week):
     ]:
         base.put(sx, sy, sc)
 
-    if rank in ("A-", "A", "A+", "S"):
-        for mx, my, mc in [
-            (372, 33, "#6E5F7D"), (373, 33, "#8E8A90"),
-            (370, 34, "#8E8A90"), (371, 34, "#D8D2DA"),
-            (369, 35, "#8E8A90"), (370, 35, "#F4EDF7"),
-            (369, 36, "#8E8A90"), (370, 36, "#D8D2DA"),
-            (369, 37, "#8E8A90"), (370, 37, "#F4EDF7"),
-            (370, 38, "#8E8A90"), (371, 38, "#D8D2DA"),
-            (372, 39, "#6E5F7D"), (373, 39, "#8E8A90"),
-        ]:
-            base.put(mx, my, mc)
+    _draw_moon(base, stage)
 
     for gx in range(244, 426):
         if gx % 3 != 0 or (295 <= gx <= 375):
@@ -123,25 +182,55 @@ def _draw_pot_and_lantern(base, growth_fraction):
         if mx in (313, 359):
             base.put(mx + 1, 85, "#B8325A")
 
-    if growth_fraction < 0.28:
-        return []
+    stage = _element_stage(growth_fraction)
+    fx = []
 
-    base.hline(387, 394, 101, "#2A2330")
+    base.hline(386 if stage >= 7 else 387, 395 if stage >= 7 else 394, 101, "#2A2330")
+    if stage == 1:
+        return [px_rect(390 * 2, 100 * 2, "#5C1029")]
+
     base.hline(388, 393, 100, "#3D3445")
-    for gy in range(93, 100):
+    for gy in (98, 99):
+        base.put(390, gy, "#4E4359")
+        base.put(391, gy, "#342C3D")
+    if stage == 2:
+        return [
+            px_rect(390 * 2, 97 * 2, "#8B1E3F"),
+            px_rect(391 * 2, 97 * 2, "#B8325A", "lantern-glow"),
+        ]
+
+    for gy in range(93, 98):
         base.put(390, gy, "#4E4359")
         base.put(391, gy, "#342C3D")
     base.hline(387, 394, 92, "#4E4359")
+    if stage == 3:
+        return [
+            px_rect(389 * 2, 91 * 2, "#B8325A", "lantern-glow"),
+            px_rect(390 * 2, 91 * 2, "#FF5C8D", "lantern-glow"),
+            px_rect(391 * 2, 91 * 2, "#B8325A", "lantern-glow"),
+        ]
+
     for gy in (89, 90, 91):
         base.put(387, gy, "#3D3445")
         base.put(394, gy, "#2D2536")
+    base.hline(385, 396, 88, "#5E516B")
+    if stage == 4:
+        return [
+            px_rect(389 * 2, 90 * 2, "#B8325A", "lantern-glow"),
+            px_rect(390 * 2, 90 * 2, "#FFE0EA", "lantern-glow"),
+            px_rect(391 * 2, 90 * 2, "#FF5C8D", "lantern-glow"),
+            px_rect(392 * 2, 90 * 2, "#B8325A", "lantern-glow"),
+            px_rect(390 * 2, 89 * 2, "#FFA3BF", "lantern-glow"),
+        ]
+
+    # Stage 5: exact classic toro lantern
     base.hline(384, 397, 88, "#5E516B")
     base.hline(386, 395, 87, "#4E4359")
     base.hline(388, 393, 86, "#6D5E7D")
     base.hline(390, 391, 85, "#8E8A90")
     base.put(390, 84, "#A8A2AC")
 
-    return [
+    fx.extend([
         px_rect(388 * 2, 90 * 2, "#B8325A", "lantern-glow"),
         px_rect(389 * 2, 90 * 2, "#FF5C8D", "lantern-glow"),
         px_rect(390 * 2, 90 * 2, "#FFE0EA", "lantern-glow"),
@@ -150,7 +239,82 @@ def _draw_pot_and_lantern(base, growth_fraction):
         px_rect(393 * 2, 90 * 2, "#8B1E3F", "lantern-glow"),
         px_rect(390 * 2, 89 * 2, "#FFA3BF", "lantern-glow"),
         px_rect(391 * 2, 89 * 2, "#FF5C8D", "lantern-glow"),
-    ]
+    ])
+    if stage == 5:
+        return fx
+
+    # Stage 6+: flared upturned eaves + brighter finial + ground spill
+    base.hline(383, 398, 88, "#5E516B")
+    base.put(382, 87, "#8E8A90")
+    base.put(383, 87, "#6D5E7D")
+    base.put(398, 87, "#6D5E7D")
+    base.put(399, 87, "#8E8A90")
+    base.put(390, 84, "#D8D2DA")
+    base.put(386, 101, "#5C1029")
+    base.put(395, 101, "#5C1029")
+    if stage == 6:
+        return fx
+
+    # Stage 7+: elevated base + dual brackets + richer firebox
+    base.hline(387, 394, 100, "#3D3445")
+    base.put(386, 92, "#4E4359")
+    base.put(395, 92, "#3D3445")
+    base.put(388, 93, "#3D3445")
+    base.put(393, 93, "#2D2536")
+    fx.extend([
+        px_rect(389 * 2, 89 * 2, "#FF5C8D", "lantern-glow"),
+        px_rect(392 * 2, 89 * 2, "#FF5C8D", "lantern-glow"),
+        px_rect(390 * 2, 91 * 2, "#B8325A", "lantern-glow"),
+        px_rect(391 * 2, 91 * 2, "#B8325A", "lantern-glow"),
+    ])
+    if stage == 7:
+        return fx
+
+    # Stage 8+: double-tiered pagoda cap + extended plinth spill
+    base.hline(385, 396, 85, "#5E516B")
+    base.put(384, 84, "#7D6C8F")
+    base.put(397, 84, "#7D6C8F")
+    base.hline(387, 394, 84, "#6D5E7D")
+    base.hline(389, 392, 83, "#8E8A90")
+    base.put(390, 82, "#D8D2DA")
+    base.put(391, 82, "#A8A2AC")
+    base.put(385, 101, "#8B1E3F")
+    base.put(396, 101, "#8B1E3F")
+    fx.extend([
+        px_rect(388 * 2, 89 * 2, "#8B1E3F", "lantern-glow"),
+        px_rect(393 * 2, 89 * 2, "#8B1E3F", "lantern-glow"),
+    ])
+    if stage == 8:
+        return fx
+
+    # Stage 9+: hanging corner glow drops + pillar trim
+    base.put(382, 88, "#4E4359")
+    base.put(399, 88, "#4E4359")
+    base.put(390, 94, "#7D6C8F")
+    base.put(390, 97, "#7D6C8F")
+    base.put(384, 101, "#5C1029")
+    base.put(397, 101, "#5C1029")
+    fx.extend([
+        px_rect(382 * 2, 89 * 2, "#FF5C8D", "lantern-glow"),
+        px_rect(399 * 2, 89 * 2, "#FF5C8D", "lantern-glow"),
+    ])
+    if stage == 9:
+        return fx
+
+    # Stage 10: grand crowned shrine beacon
+    base.put(390, 81, "#F4EDF7")
+    base.put(390, 80, "#FFE0EA")
+    base.put(382, 87, "#D8D2DA")
+    base.put(399, 87, "#D8D2DA")
+    base.put(384, 84, "#D8D2DA")
+    base.put(397, 84, "#D8D2DA")
+    fx.extend([
+        px_rect(382 * 2, 90 * 2, "#B8325A", "lantern-glow"),
+        px_rect(399 * 2, 90 * 2, "#B8325A", "lantern-glow"),
+        px_rect(386 * 2, 100 * 2, "#8B1E3F", "lantern-glow"),
+        px_rect(395 * 2, 100 * 2, "#8B1E3F", "lantern-glow"),
+    ])
+    return fx
 
 
 def _draw_bonsai_wood(base, growth_fraction):
@@ -312,10 +476,18 @@ def render_hero_svg(stats, views_count, username):
     best_day = stats["best_day"]
     growth_fraction = _growth_fraction(lifetime_contributions)
 
+    stage = _element_stage(growth_fraction)
+    moon_op = _MOON_HALO_OPACITY[stage]
+    lantern_op = _LANTERN_AURA_OPACITY[stage]
+    lantern_halo_rect = (
+        '\n  <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#lanternAura)"/>'
+        if lantern_op > 0 else ""
+    )
+
     base = PixelCanvas(size=2)
     canopy = PixelCanvas(size=2)
 
-    _draw_sky_and_ground(base, stats["rank"], stats["repos"], this_week)
+    _draw_sky_and_ground(base, stage, stats["repos"], this_week)
     lantern_fx = _draw_pot_and_lantern(base, growth_fraction)
     _draw_bonsai_wood(base, growth_fraction)
     _draw_canopy(canopy, growth_fraction, this_week)
@@ -357,10 +529,15 @@ def render_hero_svg(stats, views_count, username):
       <stop offset="55%" stop-color="{THEME['wine_primary']}" stop-opacity="0.08"/>
       <stop offset="100%" stop-color="{THEME['card_bg_start']}" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="moonlitHalo" cx="74%" cy="47%" r="22%">
-      <stop offset="0%" stop-color="#8E8A90" stop-opacity="0.10"/>
-      <stop offset="50%" stop-color="#6E5F7D" stop-opacity="0.05"/>
+    <radialGradient id="moonlitHalo" cx="82.7%" cy="28.8%" r="16%">
+      <stop offset="0%" stop-color="#D8D2DA" stop-opacity="{moon_op:.2f}"/>
+      <stop offset="50%" stop-color="#6E5F7D" stop-opacity="{moon_op * 0.45:.3f}"/>
       <stop offset="100%" stop-color="#6E5F7D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lanternAura" cx="86.8%" cy="75.5%" r="10%">
+      <stop offset="0%" stop-color="#FF5C8D" stop-opacity="{lantern_op:.2f}"/>
+      <stop offset="55%" stop-color="#B8325A" stop-opacity="{lantern_op * 0.35:.3f}"/>
+      <stop offset="100%" stop-color="#B8325A" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="leftAura" cx="12%" cy="32%" r="38%">
       <stop offset="0%" stop-color="{THEME['wine_primary']}" stop-opacity="0.10"/>
@@ -418,7 +595,7 @@ def render_hero_svg(stats, views_count, username):
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#heroBg)"/>
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#leftAura)"/>
   <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#bonsaiAura)"/>
-  <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#moonlitHalo)"/>
+  <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#moonlitHalo)"/>{lantern_halo_rect}
 
   <!-- Minimal Inline Profile Views Indicator (bottom-left) -->
   <g transform="translate(44, 218)">
