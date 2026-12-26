@@ -37,7 +37,7 @@ def main():
         lead_zeros = len(formatted) - len(str(count_int))
         pattern = r'(<text id="profile-views-count"[^>]*>).*?(</text>)'
         new_inner = (
-            f'<tspan fill="#5C1029">{formatted[:lead_zeros]}</tspan>'
+            f'<tspan fill="#8B1E3F">{formatted[:lead_zeros]}</tspan>'
             f'<tspan fill="#E8E6E8">{formatted[lead_zeros:]}</tspan>'
         )
         new_svg = re.sub(pattern, rf"\g<1>{new_inner}\g<2>", svg)

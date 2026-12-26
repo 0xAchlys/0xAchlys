@@ -341,7 +341,7 @@ def render_hero_svg(stats, views_count, username):
 
     formatted_views = f"{views_count:06,d}"
     lead_zeros = len(formatted_views) - len(str(views_count))
-    views_inner = f'<tspan fill="#5C1029">{formatted_views[:lead_zeros]}</tspan><tspan fill="#E8E6E8">{formatted_views[lead_zeros:]}</tspan>'
+    views_inner = f'<tspan fill="#8B1E3F">{formatted_views[:lead_zeros]}</tspan><tspan fill="#E8E6E8">{formatted_views[lead_zeros:]}</tspan>'
     canopy_cls = ' class="canopy-sway"' if streak > 0 else ""
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 236" width="900" height="236" fill="none" role="img" aria-label="{username} — Hero Card &amp; Profile Telemetry">
@@ -422,9 +422,9 @@ def render_hero_svg(stats, views_count, username):
 
   <!-- Minimal Inline Profile Views Indicator (bottom-left) -->
   <g transform="translate(44, 218)">
-    <circle cx="3" cy="-4" r="2.6" fill="{THEME['wine_glow']}" class="live-dot"/>
-    <text id="profile-views-count" x="13" y="0" class="claude-serif" font-size="13" font-weight="700" font-variant-numeric="tabular-nums">{views_inner}</text>
-    <text x="64" y="0" class="claude-sans" font-size="11.5" fill="{THEME['text_muted']}">views</text>
+    <circle cx="3" cy="-4.5" r="3.2" fill="{THEME['wine_glow']}" class="live-dot"/>
+    <text id="profile-views-count" x="13" y="0" class="claude-serif" font-size="15.5" font-weight="700" font-variant-numeric="tabular-nums">{views_inner}</text>
+    <text x="72" y="0" class="claude-sans" font-size="13" font-weight="500" fill="#C4BEC8">views</text>
   </g>
 
   <!-- Left Zone: Minimal Username & Contact -->
@@ -449,5 +449,5 @@ def render_hero_svg(stats, views_count, username):
     {fireflies_markup}
   </g>
 
-  <text x="868" y="220" text-anchor="end" class="claude-sans" font-size="10" font-weight="500" fill="{THEME['text_dim']}">+{latest_day_contributions:,} yesterday · {lifetime_contributions:,} contributions</text>
+  <text x="868" y="220" text-anchor="end" class="claude-sans" font-size="12" font-weight="600" fill="#D8D2DA">+{latest_day_contributions:,} yesterday · {lifetime_contributions:,} contributions</text>
 </svg>"""
