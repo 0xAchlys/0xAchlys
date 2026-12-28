@@ -41,7 +41,7 @@
     </radialGradient>
     <mask id="moonPhaseMask">
       <rect x="721.0" y="29.0" width="46.0" height="46.0" fill="#000000"/>
-      <path d="M 744.0,37.0 A 15.0,15.0 0 0,0 744.0,67.0 A 9.77,15.0 0 0,0 744.0,37.0 Z" fill="#FFFFFF" filter="url(#moonPenumbra)"/>
+      <path d="M 744.0,37.0 A 15.0,15.0 0 0,0 744.0,67.0 A 9.71,15.0 0 0,0 744.0,37.0 Z" fill="#FFFFFF" filter="url(#moonPenumbra)"/>
     </mask>
     <radialGradient id="lanternAura" cx="86.8%" cy="75.5%" r="10%">
       <stop offset="0%" stop-color="#FF5C8D" stop-opacity="0.12"/>
