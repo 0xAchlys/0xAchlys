@@ -12,9 +12,9 @@
       <stop offset="100%" stop-color="#0E0D12" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="moonlitHalo" gradientUnits="userSpaceOnUse" cx="744.0" cy="52.0" r="44">
-      <stop offset="0%" stop-color="#ECE5F2" stop-opacity="0.15"/>
-      <stop offset="38%" stop-color="#9A8CA8" stop-opacity="0.063"/>
-      <stop offset="72%" stop-color="#6E5F7D" stop-opacity="0.021"/>
+      <stop offset="0%" stop-color="#ECE5F2" stop-opacity="0.27"/>
+      <stop offset="38%" stop-color="#9A8CA8" stop-opacity="0.114"/>
+      <stop offset="72%" stop-color="#6E5F7D" stop-opacity="0.038"/>
       <stop offset="100%" stop-color="#6E5F7D" stop-opacity="0"/>
     </radialGradient>
     <clipPath id="moonClip">
@@ -41,7 +41,7 @@
     </radialGradient>
     <mask id="moonPhaseMask">
       <rect x="721.0" y="29.0" width="46.0" height="46.0" fill="#000000"/>
-      <path d="M 744.0,37.0 A 15.0,15.0 0 0,1 744.0,67.0 A 1.96,15.0 0 0,0 744.0,37.0 Z" fill="#FFFFFF" filter="url(#moonPenumbra)"/>
+      <path d="M 744.0,37.0 A 15.0,15.0 0 0,0 744.0,67.0 A 9.77,15.0 0 0,0 744.0,37.0 Z" fill="#FFFFFF" filter="url(#moonPenumbra)"/>
     </mask>
     <radialGradient id="lanternAura" cx="86.8%" cy="75.5%" r="10%">
       <stop offset="0%" stop-color="#FF5C8D" stop-opacity="0.12"/>
