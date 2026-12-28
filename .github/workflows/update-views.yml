@@ -34,6 +34,7 @@ jobs:
           git add assets/hero-card.svg README.md
           if ! git diff --staged --quiet; then
             git commit -m "chore(telemetry): update profile views count [skip ci]"
-            git pull --rebase origin main
+            # ponytail: during rebase, -X theirs keeps our freshly generated SVGs on conflict
+            git pull --rebase -X theirs origin main
             git push
           fi

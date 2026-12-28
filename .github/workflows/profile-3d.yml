@@ -49,6 +49,7 @@ jobs:
           git add assets/contribution-3d.svg assets/hero-card.svg README.md
           if ! git diff --staged --quiet; then
             git commit -m "chore(contrib): update 3d contribution graph [skip ci]"
-            git pull --rebase origin main
+            # ponytail: during rebase, -X theirs keeps our freshly generated SVGs on conflict
+            git pull --rebase -X theirs origin main
             git push
           fi
