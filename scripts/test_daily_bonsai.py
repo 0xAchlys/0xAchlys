@@ -4,7 +4,14 @@ import xml.etree.ElementTree as ET
 from unittest.mock import patch
 
 from github_client import _fetch_contribution_history
-from render_hero import _element_stage, _growth_fraction, render_hero_svg
+from render_hero import (
+    _REF_NEW_MOON,
+    _SYNODIC_MONTH,
+    _element_stage,
+    _growth_fraction,
+    _lunar_cycle_fraction,
+    render_hero_svg,
+)
 
 
 class ContributionHistoryTests(unittest.TestCase):
@@ -120,6 +127,33 @@ class BonsaiGrowthTests(unittest.TestCase):
         self.assertIn('fill="url(#lanternAura)"', renders[2])
         for svg in renders:
             self.assertIn('id="realistic-moon"', svg)
+
+    def test_real_lunar_cycle_phases(self):
+        for offset_days, expected in (
+            (0.0, 0.0),
+            (_SYNODIC_MONTH * 0.25, 0.25),
+            (_SYNODIC_MONTH * 0.5, 0.5),
+            (_SYNODIC_MONTH * 0.75, 0.75),
+        ):
+            ts = _REF_NEW_MOON + datetime.timedelta(days=offset_days)
+            self.assertAlmostEqual(_lunar_cycle_fraction(ts), expected, places=5)
+
+        stats = {
+            "rank": "B-",
+            "repos": 26,
+            "this_week": 12,
+            "current_streak": 0,
+            "best_day": 10,
+            "lifetime_contributions": 1200,
+            "latest_day_contributions": 5,
+        }
+        phase_svgs = [
+            render_hero_svg(stats, 180, "0xAchlys", now=_REF_NEW_MOON + datetime.timedelta(days=_SYNODIC_MONTH * f))
+            for f in (0.0, 0.25, 0.5, 0.75)
+        ]
+        for svg in phase_svgs:
+            ET.fromstring(svg)
+        self.assertEqual(len(set(phase_svgs)), 4)
 
 
 if __name__ == "__main__":

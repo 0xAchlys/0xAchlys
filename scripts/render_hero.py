@@ -1,5 +1,6 @@
 """Contribution-driven 2x2 pixel-art Wine-Blossom Bonsai hero card SVG renderer."""
 
+import datetime
 import math
 import os
 import re
@@ -46,40 +47,48 @@ def _element_stage(growth_fraction):
     return min(10, int(growth_fraction * 10) + 1)
 
 
-_MOON_HALO_OPACITY = (0.00, 0.04, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24, 0.27, 0.32)
 _LANTERN_AURA_OPACITY = (0.00, 0.00, 0.03, 0.06, 0.09, 0.12, 0.17, 0.22, 0.27, 0.33, 0.40)
-_MOON_PHASE_ANGLES = (
-    0.0,
-    0.0,            # Stage 1: New moon
-    0.58,           # Stage 2: Young crescent
-    0.88,           # Stage 3: Waxing crescent
-    1.16,           # Stage 4: Wide crescent
-    1.44,           # Stage 5: Waxing quarter (off dead-90° so it never looks chopped)
-    1.76,           # Stage 6: Early gibbous
-    2.08,           # Stage 7: Waxing gibbous
-    2.40,           # Stage 8: Bright gibbous
-    2.74,           # Stage 9: Almost full
-    math.pi,        # Stage 10: Super full moon
-)
+_REF_NEW_MOON = datetime.datetime(2000, 1, 6, 18, 14, tzinfo=datetime.timezone.utc)
+_SYNODIC_MONTH = 29.530588853
 
 
-def _render_realistic_moon(stage, cx=744.0, cy=52.0, r=15.0):
-    """Build SVG <defs> and <g id='realistic-moon'> for lunar phase 1..10."""
-    theta = _MOON_PHASE_ANGLES[stage]
+def _lunar_cycle_fraction(now=None):
+    """Return real-world lunar cycle fraction in [0, 1): 0=new, 0.25=1st quarter, 0.5=full, 0.75=last quarter."""
+    if now is None:
+        now = datetime.datetime.now(datetime.timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=datetime.timezone.utc)
+    days_since = (now - _REF_NEW_MOON).total_seconds() / 86400.0
+    return (days_since % _SYNODIC_MONTH) / _SYNODIC_MONTH
+
+
+def _render_realistic_moon(cycle_fraction, cx=744.0, cy=52.0, r=15.0):
+    """Build SVG <defs> and <g id='realistic-moon'> for a real-world lunar cycle fraction [0, 1)."""
+    illumination = (1.0 - math.cos(2.0 * math.pi * cycle_fraction)) / 2.0
+    waxing = cycle_fraction < 0.5
+    theta = cycle_fraction * 2.0 * math.pi if waxing else (1.0 - cycle_fraction) * 2.0 * math.pi
     rx = r * abs(math.cos(theta))
-    sweep = 0 if theta < math.pi / 2.0 else 1
+    outer_sweep = 1 if waxing else 0
+    inner_sweep = (0 if theta < math.pi / 2.0 else 1) if waxing else (1 if theta < math.pi / 2.0 else 0)
 
-    if stage == 1:
+    if illumination < 0.01:
         mask_shape = ""
-    elif stage == 10 or abs(theta - math.pi) < 0.02:
+    elif illumination > 0.99:
         mask_shape = f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r + 1.0:.1f}" fill="#FFFFFF"/>'
     elif abs(rx) < 0.05:
-        mask_shape = f'<path d="M {cx:.1f},{cy - r:.1f} A {r:.1f},{r:.1f} 0 0,1 {cx:.1f},{cy + r:.1f} Z" fill="#FFFFFF" filter="url(#moonPenumbra)"/>'
+        mask_shape = f'<path d="M {cx:.1f},{cy - r:.1f} A {r:.1f},{r:.1f} 0 0,{outer_sweep} {cx:.1f},{cy + r:.1f} Z" fill="#FFFFFF" filter="url(#moonPenumbra)"/>'
     else:
-        mask_shape = f'<path d="M {cx:.1f},{cy - r:.1f} A {r:.1f},{r:.1f} 0 0,1 {cx:.1f},{cy + r:.1f} A {rx:.2f},{r:.1f} 0 0,{sweep} {cx:.1f},{cy - r:.1f} Z" fill="#FFFFFF" filter="url(#moonPenumbra)"/>'
+        mask_shape = (
+            f'<path d="M {cx:.1f},{cy - r:.1f} '
+            f'A {r:.1f},{r:.1f} 0 0,{outer_sweep} {cx:.1f},{cy + r:.1f} '
+            f'A {rx:.2f},{r:.1f} 0 0,{inner_sweep} {cx:.1f},{cy - r:.1f} Z" '
+            f'fill="#FFFFFF" filter="url(#moonPenumbra)"/>'
+        )
 
-    rim_stroke = "#FFA3BF" if stage == 10 else "#6E5F7D"
-    rim_op = 0.36 if stage == 10 else 0.12
+    is_full = illumination >= 0.98
+    rim_stroke = "#FFA3BF" if is_full else "#6E5F7D"
+    rim_op = 0.36 if is_full else 0.12
+    moon_op = 0.04 + 0.28 * illumination
 
     moon_defs = f"""    <clipPath id="moonClip">
       <circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}"/>
@@ -132,7 +141,7 @@ def _render_realistic_moon(stage, cx=744.0, cy=52.0, r=15.0):
     </g>
     <circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="none" stroke="{rim_stroke}" stroke-width="0.6" opacity="{rim_op:.2f}"/>
   </g>"""
-    return moon_defs, moon_markup
+    return moon_defs, moon_markup, moon_op
 
 
 def _draw_sky_and_ground(base, stage, repos, this_week):
@@ -488,7 +497,7 @@ def _draw_canopy(canopy, growth_fraction, this_week):
         add_floret(grown_x, grown_y, bright)
 
 
-def render_hero_svg(stats, views_count, username):
+def render_hero_svg(stats, views_count, username, now=None):
     """Render 900x236 Hero Card SVG with a high-detail 2x2 pixel-art Wine-Blossom Bonsai & minimal inline view count."""
     lifetime_contributions = stats.get(
         "lifetime_contributions", stats.get("commits", 0)
@@ -500,8 +509,7 @@ def render_hero_svg(stats, views_count, username):
     growth_fraction = _growth_fraction(lifetime_contributions)
 
     stage = _element_stage(growth_fraction)
-    moon_op = _MOON_HALO_OPACITY[stage]
-    moon_defs, moon_markup = _render_realistic_moon(stage)
+    moon_defs, moon_markup, moon_op = _render_realistic_moon(_lunar_cycle_fraction(now))
     lantern_op = _LANTERN_AURA_OPACITY[stage]
     lantern_halo_rect = (
         '\n  <rect x="0" y="0" width="900" height="236" rx="10" fill="url(#lanternAura)"/>'
