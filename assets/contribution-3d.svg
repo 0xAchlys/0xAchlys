@@ -54,7 +54,7 @@
   <g transform="translate(28, 28)">
     <text x="0" y="24" class="claude-serif" font-size="28" font-weight="700" fill="#E8E6E8">Contribution Graph</text>
     <text x="0" y="45" class="claude-sans" font-size="12" fill="#8E8A90">
-      <tspan fill="#B8325A" font-weight="600">1,212</tspan> contributions · Dec 2025 → Dec 2026
+      <tspan fill="#B8325A" font-weight="600">1,267</tspan> contributions · Dec 2025 → Dec 2026
     </text>
   </g>
 
@@ -512,6 +512,9 @@
     <polygon points="662.0,427.2 673.2,432.8 662.0,438.4 650.8,432.8" fill="#16151D" stroke="#221D27" stroke-width="0.4"/>
     <g class="contribution-cube" style="animation-delay:1089ms"><polygon points="650.8,384.8 662.0,390.4 662.0,438.4 650.8,432.8" fill="#D9366B" stroke="#FF80A8" stroke-width="0.4"/><polygon points="673.2,384.8 662.0,390.4 662.0,438.4 673.2,432.8" fill="#A6224D" stroke="#FF80A8" stroke-width="0.4"/><polygon points="662.0,379.2 673.2,384.8 662.0,390.4 650.8,384.8" fill="#FF5C8D" stroke="#FF80A8" stroke-width="0.5"/></g>
     <polygon points="740.4,399.2 751.6,404.8 740.4,410.4 729.2,404.8" fill="#16151D" stroke="#221D27" stroke-width="0.4"/>
+    <g class="contribution-cube" style="animation-delay:1092ms"><polygon points="729.2,356.8 740.4,362.4 740.4,410.4 729.2,404.8" fill="#D9366B" stroke="#FF80A8" stroke-width="0.4"/><polygon points="751.6,356.8 740.4,362.4 740.4,410.4 751.6,404.8" fill="#A6224D" stroke="#FF80A8" stroke-width="0.4"/><polygon points="740.4,351.2 751.6,356.8 740.4,362.4 729.2,356.8" fill="#FF5C8D" stroke="#FF80A8" stroke-width="0.5"/></g>
+    <polygon points="729.2,404.8 740.4,410.4 729.2,416.0 718.0,410.4" fill="#16151D" stroke="#221D27" stroke-width="0.4"/>
+    <g class="contribution-cube" style="animation-delay:1095ms"><polygon points="718.0,400.4 729.2,406.0 729.2,416.0 718.0,410.4" fill="#440B1D" stroke="#701633" stroke-width="0.4"/><polygon points="740.4,400.4 729.2,406.0 729.2,416.0 740.4,410.4" fill="#300714" stroke="#701633" stroke-width="0.4"/><polygon points="729.2,394.8 740.4,400.4 729.2,406.0 718.0,400.4" fill="#5C1029" stroke="#701633" stroke-width="0.5"/></g>
   </g>
 
   <!-- Top-Right: Contributions Card -->
@@ -521,14 +524,14 @@
     <text x="26" y="22" class="card-header">Contributions</text>
 
     <g transform="translate(22, 40)">
-      <text x="0" y="20" class="metric-val">1,212</text>
+      <text x="0" y="20" class="metric-val">1,267</text>
       <text x="0" y="37" class="metric-lbl">Total</text>
       <text x="0" y="52" class="metric-sub">Dec 2025 → Dec 2026</text>
     </g>
     <g transform="translate(160, 40)">
-      <text x="0" y="20" class="metric-val">0</text>
+      <text x="0" y="20" class="metric-val">55</text>
       <text x="0" y="37" class="metric-lbl">This week</text>
-      <text x="0" y="52" class="metric-sub">Dec 27 → Dec 27</text>
+      <text x="0" y="52" class="metric-sub">Dec 27 → Dec 28</text>
     </g>
     <g transform="translate(284, 40)">
       <text x="0" y="20" class="metric-val">99</text>
@@ -537,7 +540,7 @@
     </g>
 
     <text x="374" y="138" text-anchor="end" class="avg-text">
-      Average: <tspan fill="#B8325A" font-weight="700">3.32</tspan> / day
+      Average: <tspan fill="#B8325A" font-weight="700">3.46</tspan> / day
     </text>
   </g>
 
@@ -553,9 +556,9 @@
       <text x="0" y="50" class="metric-sub">Nov 07 → Nov 17</text>
     </g>
     <g transform="translate(144, 38)">
-      <text x="0" y="20" class="metric-val-wine">2 <tspan class="claude-sans" fill="#E8E6E8" font-size="12" font-weight="600">days</tspan></text>
+      <text x="0" y="20" class="metric-val-wine">4 <tspan class="claude-sans" fill="#E8E6E8" font-size="12" font-weight="600">days</tspan></text>
       <text x="0" y="36" class="metric-lbl">Current</text>
-      <text x="0" y="50" class="metric-sub">Dec 25 → Dec 26</text>
+      <text x="0" y="50" class="metric-sub">Dec 25 → Dec 28</text>
     </g>
   </g>
 
@@ -566,7 +569,7 @@
     <g transform="translate(20, 16)">
       <circle cx="31" cy="31" r="25" fill="none" stroke="#221D27" stroke-width="3.5"/>
       <circle cx="31" cy="31" r="25" fill="none" stroke="#B8325A" stroke-width="3.5"
-              stroke-linecap="round" stroke-dasharray="157.1" stroke-dashoffset="102.1"
+              stroke-linecap="round" stroke-dasharray="157.1" stroke-dashoffset="98.4"
               transform="rotate(-90 31 31)" filter="url(#accentGlow)"/>
       <text x="31" y="38" text-anchor="middle" class="claude-serif" font-size="21" font-weight="700" fill="#E8E6E8">B-</text>
       <g transform="translate(70, 14)">
@@ -580,7 +583,7 @@
     <g transform="translate(230, 22)">
       <circle cx="3" cy="7" r="3" fill="#B8325A"/>
       <text x="12" y="10" class="metric-tag">Total Commits</text>
-      <text x="12" y="33" class="metric-val-sm">1,212</text>
+      <text x="12" y="33" class="metric-val-sm">1,267</text>
       <text x="12" y="47" class="metric-sub">Code activity</text>
     </g>
 
@@ -588,7 +591,7 @@
     <g transform="translate(396, 22)">
       <circle cx="3" cy="7" r="3" fill="#B8325A"/>
       <text x="12" y="10" class="metric-tag">Pull Requests</text>
-      <text x="12" y="33" class="metric-val-sm">137</text>
+      <text x="12" y="33" class="metric-val-sm">155</text>
       <text x="12" y="47" class="metric-sub">Merged &amp; authored</text>
     </g>
 
@@ -596,7 +599,7 @@
     <g transform="translate(558, 22)">
       <circle cx="3" cy="7" r="3" fill="#B8325A"/>
       <text x="12" y="10" class="metric-tag">Code Issues</text>
-      <text x="12" y="33" class="metric-val-sm">34</text>
+      <text x="12" y="33" class="metric-val-sm">52</text>
       <text x="12" y="47" class="metric-sub">Reported &amp; tracked</text>
     </g>
 
